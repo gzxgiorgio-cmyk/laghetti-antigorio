@@ -28,4 +28,4 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 
 .pronto{font-size:15px;margin-top:10px;margin-bottom:10px;font-weight:600}.az+.pronto{padding:0 12px}.pronto.si{color:var(--pronto)}:root{--pronto:light-dark(#0b6b3a,#7fdcA8)}
 
-.lg.vi{width:26px;height:26px;background:#ffc629;border-width:5px;color:#111;font:900 13px/16px system-ui;box-shadow:0 0 0 2px #fff,0 0 0 3px #111}.et>.lg.vi{left:4px;top:4px}
+.lg.vi{width:28px;height:28px;background:#ffc629;border-width:4px;color:#111;font:900 15px/20px system-ui;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #111}.et>.lg.vi{left:3px;top:3px}
