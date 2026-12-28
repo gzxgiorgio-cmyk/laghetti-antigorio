@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Laghetti Valle Antigorio</title><meta name="description" content="Laghi alpini dell'Alpe Devero e dintorni: mappa, numeri dei sentieri e GPS">
+<meta name="theme-color" content="#f4b92f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icona.svg"><link rel="apple-touch-icon" href="icona-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="stile.css"></head><body>
+<div id="elenco">
+<header><div class="w"><h1>Laghetti della Valle Antigorio</h1><p>Scegliete il lago, seguite il numero del sentiero, controllate la posizione.</p></div></header>
+<p class="neve w"><b>Tempi e difficoltà valgono d'estate, senza neve.</b> Con la neve guardate il <a href="https://bollettini.aineva.it" target="_blank" rel="noopener">bollettino valanghe</a> e chiamate i rifugi. Emergenze: <b>112</b>.</p>
+<div class="w fil"><label>Durata totale<select id="f-ore"><option value="99">Qualsiasi</option><option value="3">Fino a 3 ore</option><option value="5">Fino a 5 ore</option><option value="6">Fino a 6 ore</option></select></label>
+<label>Difficoltà<select id="f-dif"><option value="3">Tutte</option><option value="1">Solo T, facile</option><option value="2">Fino a E</option></select></label>
+<label>Mostra<select id="f-dia"><option value="">Tutti i laghi</option><option value="no">Da vedere</option><option value="visto">Già visti</option><option value="pref">Preferiti</option></select></label></div>
+<p class="w" id="conta" role="status"></p><div class="w" id="lista"></div>
+<section class="w piede"><h2>Prima di partire</h2>
+<p>Aprite l'app a casa con il Wi-Fi e scorrete la mappa del giro: tracce, numeri e schede restano sul telefono, e così anche le zone di mappa già viste.</p>
+<p><b>T</b> turistico, sentiero facile. <b>E</b> escursionistico, serve un po' di allenamento. <b>EE</b> per escursionisti esperti.</p>
+<p>Le tracce vengono da OpenStreetMap (28 dicembre 2026) e non sono state provate sul posto. Se i segnavia dicono altro, seguite i segnavia. Portate una cartina di carta (Kompass 89) e una batteria di scorta.</p>
+<p>Partite con almeno 1,5 litri d'acqua a testa: le fontane possono essere chiuse o asciutte.</p>
+<p>Il diario resta solo su questo telefono. Dati sentieri © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, licenza ODbL.</p></section></div>
+<div id="scheda" hidden>
+<div class="barra"><button id="indietro">Indietro</button><b id="titolo"></b></div>
+<div id="mappa"></div>
+<div id="guida" aria-live="polite"><div id="num" class="segno"></div><div><b id="g1"></b><span id="g2"></span></div></div>
+<div class="az"><button id="gps" class="pri">Avvia GPS</button><button id="intera">Tutto il giro</button><button id="sfondo">Sfondo: carta</button></div>
+<div class="w" id="testo"></div></div>
+<script src="vendor/leaflet.js"></script><script>window.L_leaflet=window.L.noConflict()</script><script src="dati.js"></script><script src="laghi.js"></script><script src="app.js"></script></body></html>
