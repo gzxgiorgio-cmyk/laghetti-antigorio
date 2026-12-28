@@ -32,13 +32,14 @@ boden:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Lago_Boden.ti
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mia=i=>{try{return localStorage.getItem('laghetti-foto-'+i)}catch{return null}};
 const fotoDi=i=>mia(i)||commons[i]?.u;
-const quadro=l=>{const u=fotoDi(l.id);return u?`<img class="mini vuota" src="${esc(u)}" alt="" loading="lazy">`:'<span class="mini vuota" aria-hidden="true"></span>'};
-function mostraFoto(){const i=cur.id,m=mia(i),c=commons[i],b=$('foto');b.innerHTML=(m||c?`<img src="${esc(m||c.u)}" alt="${esc(cur.n)}">`:'<p class="st">Non ho trovato una foto libera di questo lago: aggiungetene una vostra.</p>')+(!m&&c?`<p class="st">Foto: ${esc(c.a)}, ${esc(c.l)}, <a href="${c.p}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:'')+`<div class="b"><label class="btn" for="f-foto">${m?'Cambia foto':'Usa una vostra foto'}</label><input id="f-foto" type="file" accept="image/*">${m?'<button id="via">Togli la vostra foto</button>':''}</div><p class="st" id="f-esito" role="status"></p>`;
+const quadro=l=>{const u=fotoDi(l.id);return u?`<img class="mini vuota" src="${esc(u)}" alt="" loading="lazy" ${riserva(l.id)}>`:'<span class="mini vuota" aria-hidden="true"></span>'};
+function mostraFoto(){const i=cur.id,m=mia(i),c=commons[i],b=$('foto');b.innerHTML=(m||c?`<img src="${esc(m||c.u)}" alt="${esc(cur.n)}" ${riserva(i)}>`:'<p class="st">Non ho trovato una foto libera di questo lago: aggiungetene una vostra.</p>')+(!m&&c?`<p class="st">Foto: ${esc(c.a)}, ${esc(c.l)}, <a href="${c.p}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:'')+`<div class="b"><label class="btn" for="f-foto">${m?'Cambia foto':'Usa una vostra foto'}</label><input id="f-foto" type="file" accept="image/*">${m?'<button id="via">Togli la vostra foto</button>':''}</div><p class="st" id="f-esito" role="status"></p>`;
 $('f-foto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await createImageBitmap(f),k=Math.min(1,800/Math.max(im.width,im.height)),t=document.createElement('canvas');t.width=Math.round(im.width*k);t.height=Math.round(im.height*k);t.getContext('2d').drawImage(im,0,0,t.width,t.height);localStorage.setItem('laghetti-foto-'+i,t.toDataURL('image/jpeg',.75));mostraFoto();$('f-esito').textContent='Salvata su questo telefono.'}catch(x){$('f-esito').textContent=x.name=='QuotaExceededError'?'Non c\'è più spazio: togliete un\'altra foto e riprovate.':'Questa foto non si apre: provate con un JPG o uno screenshot.'}};
 if($('via'))$('via').onclick=()=>{try{localStorage.removeItem('laghetti-foto-'+i)}catch{}mostraFoto()}}
 
-// una foto che non si carica (per esempio senza rete) lascia il riquadro neutro
-addEventListener('error',e=>{const t=e.target;if(t.tagName=='IMG'&&t.classList.contains('mini'))t.removeAttribute('src')},true);
+// se una foto non si carica si prova l'indirizzo di riserva, poi resta il riquadro neutro
+addEventListener('error',e=>{const t=e.target;if(t.tagName!='IMG'||!t.dataset.r)return;const r=t.dataset.r;if(r!='fine'){t.dataset.r='fine';t.src=r}else{t.removeAttribute('src');if(t.closest('#foto'))t.outerHTML='<p class="st">La foto non si è caricata: riprovate con la rete attiva.</p>'}},true);
+const riserva=i=>mia(i)||!commons[i]?'':`data-r="https://commons.wikimedia.org/wiki/Special:Redirect/file/${esc(commons[i].p.split('File:')[1])}?width=500"`;
 
 /* elenco */
 function elenco(){const o=+$('f-ore').value,d=+$('f-dif').value,g=$('f-dia').value,va=$('f-val').value;const v=L.filter(l=>{const x=diario[l.id]||{};return (!va||l.v==va)&&l.h<=o&&R[l.d]<=d&&(!g||(g=='no'?!x.visto:x[g]))});
