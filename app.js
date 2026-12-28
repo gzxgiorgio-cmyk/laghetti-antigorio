@@ -52,7 +52,8 @@ smeraldo:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Lago_Smera
 biancov:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Lago_Bianco_Val_Vogna.JPG/500px-Lago_Bianco_Val_Vogna.JPG",a:"Delpo",l:"pubblico dominio",p:"https://commons.wikimedia.org/wiki/File:Lago_Bianco_Val_Vogna.JPG"},
 nerov:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Lago_Nero_1.jpg/500px-Lago_Nero_1.jpg",a:"Matteo Delfitto",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Lago_Nero_1.jpg"},
 tillio:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Lago_del_Tillio.jpg/500px-Lago_del_Tillio.jpg",a:"Matteo Delfitto",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Lago_del_Tillio.jpg"},
-mezzo:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Valleartogna9.jpg/500px-Valleartogna9.jpg",a:"Frà 'd la Meja",l:"pubblico dominio",p:"https://commons.wikimedia.org/wiki/File:Valleartogna9.jpg"}};
+mezzo:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Valleartogna9.jpg/500px-Valleartogna9.jpg",a:"Frà 'd la Meja",l:"pubblico dominio",p:"https://commons.wikimedia.org/wiki/File:Valleartogna9.jpg"},
+tailly:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Laghi_Tailly.jpg/500px-Laghi_Tailly.jpg",a:"SimoneF89",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Laghi_Tailly.jpg"}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mia=i=>{try{return localStorage.getItem('laghetti-foto-'+i)}catch{return null}};
 const fotoDi=i=>mia(i)||commons[i]?.u;
