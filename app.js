@@ -42,7 +42,8 @@ addEventListener('error',e=>{const t=e.target;if(t.tagName!='IMG'||!t.dataset.r)
 const riserva=i=>mia(i)||!commons[i]?'':`data-r="https://commons.wikimedia.org/wiki/Special:Redirect/file/${esc(commons[i].p.split('File:')[1])}?width=500"`;
 
 /* elenco */
-function elenco(){const o=+$('f-ore').value,d=+$('f-dif').value,g=$('f-dia').value,va=$('f-val').value;const v=L.filter(l=>{const x=diario[l.id]||{};return (!va||l.v==va)&&l.h<=o&&R[l.d]<=d&&(!g||(g=='no'?!x.visto:x[g]))});
+function filtrati(){const o=+$('f-ore').value,d=+$('f-dif').value,g=$('f-dia').value,va=$('f-val').value;return L.filter(l=>{const x=diario[l.id]||{};return (!va||l.v==va)&&l.h<=o&&R[l.d]<=d&&(!g||(g=='no'?!x.visto:x[g]))});}
+function elenco(){const v=filtrati();
 $('conta').textContent=v.length?`${v.length} ${v.length==1?'lago':'laghi'} su ${L.length}`:'Nessun lago con questi filtri: provate ad allargarli.';
 $('lista').innerHTML=v.map(l=>{const x=diario[l.id]||{},p=P[l.id];return `<a class="c" href="#${l.id}">${quadro(l)}<div><h2>${l.n}</h2><span class="z">${l.z}, ${l.q}</span></div><span class="d">${l.d}</span><span class="r"><span>${l.t}</span><span>${l.s}</span></span><span class="r">${p?[...new Set(p.s.map(s=>s[0]).filter(Boolean))].map(segno).join(''):'<span class="z">Scheda senza traccia, per ora</span>'}${x.visto?'<b>Già visto</b>':''}${x.pref?'<b>Preferito</b>':''}</span></a>`}).join('')}
 for(const i of ['f-val','f-ore','f-dif','f-dia'])$(i).onchange=elenco;
@@ -69,8 +70,21 @@ if(z>13||!carta)for(const[k,n,q,la,lo]of DATI.punti)if((k=='luogo'||z>13)&&n&&!'
 function disegna(l){creaMappa();strati.clearLayers();const p=P[l.id];if(!p)return;L_.polyline(p.p,{color:'#fff',weight:9,opacity:.9,interactive:false}).addTo(strati);L_.polyline(p.p,{color:'#d0241b',weight:4.5,interactive:false}).addTo(strati)}
 function inquadra(){if(cur&&P[cur.id])map.fitBounds(L_.latLngBounds(P[cur.id].p),{paddingTopLeft:[28,70],paddingBottomRight:[28,40],animate:false});etichette()}
 
+/* cartina generale */
+let gen,segniG,ioG;const COL={T:'#0b7f8c',E:'#1f2f8f',EE:'#d0241b'};
+function creaGenerale(){if(gen)return;gen=L_.map('generale',{maxZoom:17,minZoom:9,zoomSnap:.5});L_.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,crossOrigin:true,attribution:'Dati © OpenStreetMap contributors, SRTM | Mappa © OpenTopoMap (CC-BY-SA)'}).addTo(gen);gen.attributionControl.setPrefix('Leaflet');
+for(const k in P)L_.polyline(P[k].p,{color:'#d0241b',weight:2,opacity:.7,interactive:false}).addTo(gen);segniG=L_.layerGroup().addTo(gen);gen.on('zoomend',nomiG)}
+function nomiG(){segniG.clearLayers();const v=filtrati(),occ=[],q=v.map(l=>[l,gen.latLngToContainerPoint(DATI.pos[l.id])]);for(const[,p]of q)occ.push([p.x,p.y,24,24]);
+const sta=(x,y,w,h)=>{if(occ.some(o=>Math.abs(o[0]-x)<(o[2]+w)/2&&Math.abs(o[1]-y)<(o[3]+h)/2))return false;occ.push([x,y,w,h]);return true};
+for(const[l,p]of q){const n=l.n.replace(/^Lag(o|hi) (di |del |delle |d')?/,'').replace(' (Codelago)',''),w=n.length*7.4+12,s=[[0,24],[0,-24],[w/2+16,0],[-w/2-16,0]].find(d=>sta(p.x+d[0],p.y+d[1],w,18));
+L_.marker(DATI.pos[l.id],{keyboard:true,title:l.n,icon:L_.divIcon({className:'et',iconSize:[34,34],html:`<i class="lg" style="background:${COL[l.d]}">${(diario[l.id]||{}).visto?'✓':''}</i>${s?`<em class="ln" style="left:${17+s[0]}px;top:${17+s[1]}px">${n}</em>`:''}`})}).bindPopup(`<b>${l.n}</b><br>${l.q}, difficoltà ${l.d}<br>${l.t}<br>${l.s}<br><a class="btn" href="#${l.id}">Apri la scheda</a>`).addTo(segniG)}
+if(!$('f-val').value)for(const[n,la,lo]of DATI.altri)L_.marker([la,lo],{title:n,icon:L_.divIcon({className:'et',iconSize:[26,26],html:'<i class="lg al"></i>'})}).bindPopup(`<b>${n}</b><br>Non ha ancora una scheda.`).addTo(segniG)}
+function generale(){cur=null;$('elenco').hidden=true;$('scheda').hidden=true;$('tutti').hidden=false;creaGenerale();gen.invalidateSize();const v=filtrati();gen.fitBounds(L_.latLngBounds((v.length?v:L).map(l=>DATI.pos[l.id])),{padding:[36,36],maxZoom:14,animate:false});nomiG()}
+$('g-ind').onclick=()=>{location.hash=''};
+$('g-io').onclick=()=>{const m=$('g-msg');if(!navigator.geolocation){m.textContent='GPS non disponibile.';return}m.textContent='Cerco la posizione…';navigator.geolocation.getCurrentPosition(g=>{const q=[g.coords.latitude,g.coords.longitude];ioG?.remove();ioG=L_.circleMarker(q,{radius:9,color:'#fff',weight:3,fillColor:'#1464c0',fillOpacity:1}).addTo(gen);gen.setView(q,13,{animate:false});m.textContent=''},e=>{m.textContent=e.code==1?'Consentite la posizione a questo sito nelle impostazioni del browser.':'Posizione non trovata: riprovate all\'aperto.'},{enableHighAccuracy:true,timeout:20000})};
+
 /* scheda */
-function scheda(l){cur=l;const p=P[l.id],x=diario[l.id]||{};$('elenco').hidden=true;$('scheda').hidden=false;$('titolo').textContent=l.n;scrollTo(0,0);
+function scheda(l){cur=l;const p=P[l.id],x=diario[l.id]||{};$('elenco').hidden=true;$('tutti').hidden=true;$('scheda').hidden=false;$('titolo').textContent=l.n;scrollTo(0,0);
 document.querySelector('.az').hidden=!p;
 $('zona').hidden=!p;if(p){disegna(l);map.invalidateSize();inquadra();conti()}
 const km=p&&p.km;let seq='';if(p)seq='<h3>Numeri da seguire, in ordine</h3><div class="seq">'+p.s.filter(s=>p.c[s[2]]-p.c[s[1]]>=100).reduce((a,s)=>{const m=p.c[s[2]]-p.c[s[1]];const u=a.at(-1);if(u&&u[0]==s[0])u[1]+=m;else a.push([s[0],m]);return a},[]).map(s=>segno(s[0])+`<small>${m2t(s[1])}</small>`).join('')+`</div><p class="st">Traccia di ${String(km).replace('.',',')} km${p.ar?' fra andata e ritorno, per la stessa via':''}. Le frecce nere indicano il verso.</p><h3>Stima del giro intero</h3><p><b>${ore(p.t.at(-1))}</b> di cammino, soste escluse. Circa <b>${z10(p.su.at(-1))}</b> di salita e altrettanti di discesa, senza contare i piccoli saliscendi.</p>`;
@@ -131,7 +145,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 addEventListener('resize',()=>map&&map.invalidateSize());
 $('centra').onclick=()=>{segui=true;$('centra').hidden=true;$('intera').textContent='Tutto il giro';if(io)map.setView(io.getLatLng(),16,{animate:false})};
 $('sfondo').onclick=()=>{carta=!carta;carta?base.addTo(map):base.remove();$('sfondo').textContent='Sfondo: '+(carta?'carta':'semplice');etichette()};
-$('indietro').onclick=()=>{location.hash=''};
-function vai(){ferma();if(document.body.classList.contains('piena'))piena(false);const l=L.find(x=>'#'+x.id==location.hash);if(l)scheda(l);else{cur=null;$('scheda').hidden=true;$('elenco').hidden=false;elenco()}}
+$('indietro').onclick=()=>{if(history.length>1&&dalla)history.back();else location.hash=''};let dalla=false;
+function vai(e){dalla=!!e?.oldURL&&/(#cartina|#)?$/.test(e.oldURL)&&!L.some(x=>e.oldURL.endsWith('#'+x.id));ferma();if(document.body.classList.contains('piena'))piena(false);const l=L.find(x=>'#'+x.id==location.hash);if(l)scheda(l);else if(location.hash=='#cartina')generale();else{cur=null;$('scheda').hidden=true;$('tutti').hidden=true;$('elenco').hidden=false;elenco()}}
 addEventListener('hashchange',vai);vai();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
