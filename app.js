@@ -15,21 +15,30 @@ const ore=m=>{m=Math.max(0,Math.round(m/5)*5);return m<60?m+' min':Math.floor(m/
 const oreV=m=>m<60?Math.floor(m)+' min':Math.floor(m/60)+' h '+Math.floor(m%60);
 const z10=x=>Math.round(x/10)*10+' m';
 
-/* foto: vostre (sul telefono) oppure da Wikimedia Commons, con autore e licenza letti dalla pagina del file */
-const FOTO={streghe:'Devero Lago delle Streghe.jpg',nero:'Lago Nero (Devero).jpg',devero:'Alpe Devero, Codelago.jpg',pianboglio:'Codelago e Pianboglio.jpg',agaro:'Lago Agaro1.jpg',avino:"Lago d'Avino vista d'insieme.png",strveglia:'Lago delle Streghe (Alpe Veglia).jpg',castel:'Alta Val Formazza - Lago Castel.jpg',vannino:'Lago Vannino.jpg',morasco:'Il lago di Morasco.jpg',sabbione:'Lago dei Sabbioni 10.jpg',boden:'Lago Boden.tif'};
-const pulito=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').trim(),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let commons={};try{commons=JSON.parse(localStorage.getItem('laghetti-commons'))||{}}catch{}
+/* foto: vostre (sul telefono) oppure da Wikimedia Commons, con autore e licenza riportati dalla pagina del file (28/12/2026) */
+const commons={
+streghe:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Devero_Lago_delle_Streghe.jpg/500px-Devero_Lago_delle_Streghe.jpg",a:"Lichinga",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Devero_Lago_delle_Streghe.jpg"},
+nero:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Lago_Nero_%28Devero%29.jpg/500px-Lago_Nero_%28Devero%29.jpg",a:"BelPatty86",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Lago_Nero_%28Devero%29.jpg"},
+devero:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Alpe_Devero%2C_Codelago.jpg/500px-Alpe_Devero%2C_Codelago.jpg",a:"Simone A. Bertinotti",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Alpe_Devero%2C_Codelago.jpg"},
+pianboglio:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Codelago_e_Pianboglio.jpg/500px-Codelago_e_Pianboglio.jpg",a:"Andrea.Crevola",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Codelago_e_Pianboglio.jpg"},
+agaro:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Lago_Agaro1.jpg/500px-Lago_Agaro1.jpg",a:"rmarinello",l:"CC BY-SA 2.0",p:"https://commons.wikimedia.org/wiki/File:Lago_Agaro1.jpg"},
+avino:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Lago_d%27Avino_vista_d%27insieme.png/500px-Lago_d%27Avino_vista_d%27insieme.png",a:"Pampuco",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Lago_d%27Avino_vista_d%27insieme.png"},
+strveglia:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Lago_delle_Streghe_%28Alpe_Veglia%29.jpg/500px-Lago_delle_Streghe_%28Alpe_Veglia%29.jpg",a:"Sergio Spolti",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Lago_delle_Streghe_%28Alpe_Veglia%29.jpg"},
+castel:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Alta_Val_Formazza_-_Lago_Castel.jpg/500px-Alta_Val_Formazza_-_Lago_Castel.jpg",a:"Serena Martinetti",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Alta_Val_Formazza_-_Lago_Castel.jpg"},
+vannino:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Lago_Vannino.jpg/500px-Lago_Vannino.jpg",a:"Mazzaloris95",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Lago_Vannino.jpg"},
+morasco:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Il_lago_di_Morasco.jpg/500px-Il_lago_di_Morasco.jpg",a:"Paola (Fulni)",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Il_lago_di_Morasco.jpg"},
+sabbione:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Lago_dei_Sabbioni_10.jpg/500px-Lago_dei_Sabbioni_10.jpg",a:"BelPatty86",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Lago_dei_Sabbioni_10.jpg"},
+boden:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Lago_Boden.tif/lossy-page1-500px-Lago_Boden.tif.jpg",a:"Italian walrus-63",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Lago_Boden.tif"}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mia=i=>{try{return localStorage.getItem('laghetti-foto-'+i)}catch{return null}};
 const fotoDi=i=>mia(i)||commons[i]?.u;
-const quadro=l=>{const u=fotoDi(l.id);return u?`<img class="mini" src="${esc(u)}" alt="" loading="lazy" ${u.startsWith('data:')?'':'crossorigin="anonymous"'}>`:'<span class="mini vuota" aria-hidden="true"></span>'};
-async function cercaFoto(){const m=Object.keys(FOTO).filter(k=>!commons[k]);if(!m.length)return;try{const q=new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'500',titles:m.map(k=>'File:'+FOTO[k]).join('|')});
-const d=await(await fetch('https://commons.wikimedia.org/w/api.php?'+q)).json();for(const p of d.query.pages){const i=p.imageinfo?.[0],k=m.find(k=>'File:'+FOTO[k]==p.title);if(!i||!k)continue;const u=i.thumburl||i.url,x=i.extmetadata||{},li=pulito(x.LicenseShortName?.value);
-// senza licenza leggibile la foto non si mostra
-if(!li||!/^https:\/\/upload\.wikimedia\.org\//.test(u))continue;commons[k]={u,a:pulito(x.Artist?.value)||'autore indicato nella pagina',l:li,p:i.descriptionurl}}
-try{localStorage.setItem('laghetti-commons',JSON.stringify(commons))}catch{}if(cur)mostraFoto();else elenco()}catch{}}
-function mostraFoto(){const i=cur.id,m=mia(i),c=commons[i],b=$('foto');b.innerHTML=(m||c?`<img src="${esc(m||c.u)}" alt="${esc(cur.n)}" ${m?'':'crossorigin="anonymous"'}>`:'<p class="st">Non ho trovato una foto libera di questo lago: aggiungetene una vostra.</p>')+(!m&&c?`<p class="st">Foto: ${esc(c.a)}, ${esc(c.l)}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(FOTO[i])}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:'')+`<div class="b"><label class="btn" for="f-foto">${m?'Cambia foto':'Usa una vostra foto'}</label><input id="f-foto" type="file" accept="image/*">${m?'<button id="via">Togli la vostra foto</button>':''}</div><p class="st" id="f-esito" role="status"></p>`;
+const quadro=l=>{const u=fotoDi(l.id);return u?`<img class="mini vuota" src="${esc(u)}" alt="" loading="lazy">`:'<span class="mini vuota" aria-hidden="true"></span>'};
+function mostraFoto(){const i=cur.id,m=mia(i),c=commons[i],b=$('foto');b.innerHTML=(m||c?`<img src="${esc(m||c.u)}" alt="${esc(cur.n)}">`:'<p class="st">Non ho trovato una foto libera di questo lago: aggiungetene una vostra.</p>')+(!m&&c?`<p class="st">Foto: ${esc(c.a)}, ${esc(c.l)}, <a href="${c.p}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:'')+`<div class="b"><label class="btn" for="f-foto">${m?'Cambia foto':'Usa una vostra foto'}</label><input id="f-foto" type="file" accept="image/*">${m?'<button id="via">Togli la vostra foto</button>':''}</div><p class="st" id="f-esito" role="status"></p>`;
 $('f-foto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await createImageBitmap(f),k=Math.min(1,800/Math.max(im.width,im.height)),t=document.createElement('canvas');t.width=Math.round(im.width*k);t.height=Math.round(im.height*k);t.getContext('2d').drawImage(im,0,0,t.width,t.height);localStorage.setItem('laghetti-foto-'+i,t.toDataURL('image/jpeg',.75));mostraFoto();$('f-esito').textContent='Salvata su questo telefono.'}catch(x){$('f-esito').textContent=x.name=='QuotaExceededError'?'Non c\'è più spazio: togliete un\'altra foto e riprovate.':'Questa foto non si apre: provate con un JPG o uno screenshot.'}};
 if($('via'))$('via').onclick=()=>{try{localStorage.removeItem('laghetti-foto-'+i)}catch{}mostraFoto()}}
+
+// una foto che non si carica (per esempio senza rete) lascia il riquadro neutro
+addEventListener('error',e=>{const t=e.target;if(t.tagName=='IMG'&&t.classList.contains('mini'))t.removeAttribute('src')},true);
 
 /* elenco */
 function elenco(){const o=+$('f-ore').value,d=+$('f-dif').value,g=$('f-dia').value,va=$('f-val').value;const v=L.filter(l=>{const x=diario[l.id]||{};return (!va||l.v==va)&&l.h<=o&&R[l.d]<=d&&(!g||(g=='no'?!x.visto:x[g]))});
@@ -123,5 +132,5 @@ $('centra').onclick=()=>{segui=true;$('centra').hidden=true;$('intera').textCont
 $('sfondo').onclick=()=>{carta=!carta;carta?base.addTo(map):base.remove();$('sfondo').textContent='Sfondo: '+(carta?'carta':'semplice');etichette()};
 $('indietro').onclick=()=>{location.hash=''};
 function vai(){ferma();if(document.body.classList.contains('piena'))piena(false);const l=L.find(x=>'#'+x.id==location.hash);if(l)scheda(l);else{cur=null;$('scheda').hidden=true;$('elenco').hidden=false;elenco()}}
-addEventListener('hashchange',vai);vai();cercaFoto();
+addEventListener('hashchange',vai);vai();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
