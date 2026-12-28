@@ -1,4 +1,4 @@
-const V='laghetti-v1',T='mappa-v1',MAX=600;
+const V='laghetti-v2',T='mappa-v1',MAX=600;
 const F=['./','index.html','stile.css','app.js','dati.js','laghi.js','manifest.webmanifest','icona.svg','icona-192.png','icona-512.png','vendor/leaflet.js','vendor/leaflet.css',...['nero','streghe','devero','pianboglio','sangiatto','pojala','agaro'].map(x=>`gpx/${x}.gpx`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('laghetti-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

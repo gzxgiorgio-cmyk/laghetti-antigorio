@@ -14,12 +14,14 @@
 <p>Aprite l'app a casa con il Wi-Fi e scorrete la mappa del giro: tracce, numeri e schede restano sul telefono, e così anche le zone di mappa già viste.</p>
 <p><b>T</b> turistico, sentiero facile. <b>E</b> escursionistico, serve un po' di allenamento. <b>EE</b> per escursionisti esperti.</p>
 <p>Le tracce vengono da OpenStreetMap (28 dicembre 2026) e non sono state provate sul posto. Se i segnavia dicono altro, seguite i segnavia. Portate una cartina di carta (Kompass 89) e una batteria di scorta.</p>
-<p>Partite con almeno 1,5 litri d'acqua a testa: le fontane possono essere chiuse o asciutte.</p>
+<p>Distanza e tempo da fare sono stime lungo la traccia. Salita e discesa sono calcolate fra quote note (alpeggi, passi, laghi), non misurate dal telefono: i saliscendi in mezzo non sono contati.</p><p>Partite con almeno 1,5 litri d'acqua a testa: le fontane possono essere chiuse o asciutte.</p>
 <p>Il diario resta solo su questo telefono. Dati sentieri © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, licenza ODbL.</p></section></div>
 <div id="scheda" hidden>
 <div class="barra"><button id="indietro">Indietro</button><b id="titolo"></b></div>
 <div id="mappa"></div>
 <div id="guida" aria-live="polite"><div id="num" class="segno"></div><div><b id="g1"></b><span id="g2"></span></div></div>
+<div id="conti"><div class="pista"><i id="barra"></i></div><table><thead><tr><th></th><th>Fatto</th><th>Da fare</th></tr></thead><tbody>
+<tr><th>Distanza</th><td id="c-d1"></td><td id="c-d2"></td></tr><tr><th>Tempo</th><td id="c-t1"></td><td id="c-t2"></td></tr><tr><th>Salita</th><td id="c-s1"></td><td id="c-s2"></td></tr><tr><th>Discesa</th><td id="c-g1"></td><td id="c-g2"></td></tr></tbody></table><p id="c-n" class="st"></p><div class="b"><button id="verso" hidden>Cambia andata/ritorno</button><button id="azzera" hidden>Azzera conteggi</button></div></div>
 <div class="az"><button id="gps" class="pri">Avvia GPS</button><button id="intera">Tutto il giro</button><button id="sfondo">Sfondo: carta</button></div>
 <div class="w" id="testo"></div></div>
 <script src="vendor/leaflet.js"></script><script>window.L_leaflet=window.L.noConflict()</script><script src="dati.js"></script><script src="laghi.js"></script><script src="app.js"></script></body></html>
