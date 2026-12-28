@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Laghetti dell'Ossola</title><meta name="description" content="Laghi alpini dell'Ossola: mappa, numeri dei sentieri e GPS">
+<title>Laghetti di Ossola e Valsesia</title><meta name="description" content="Laghi alpini di Ossola e Valsesia: mappa, numeri dei sentieri e GPS">
 <meta name="theme-color" content="#f4b92f"><link rel="manifest" href="manifest.webmanifest?v=9"><link rel="icon" href="icona.svg?v=9"><link rel="apple-touch-icon" href="icona-192.png?v=9">
-<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="stile.css?v=19"></head><body>
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="stile.css?v=20"></head><body>
 <div id="elenco">
-<header><div class="w"><h1>Laghetti dell'Ossola</h1><p>Scegliete il lago, seguite il numero del sentiero, controllate la posizione.</p></div></header>
+<header><div class="w"><h1>Laghetti di Ossola e Valsesia</h1><p>Scegliete il lago, seguite il numero del sentiero, controllate la posizione.</p></div></header>
 <p class="neve w"><b>Tempi e difficoltà valgono d'estate, senza neve.</b> Con la neve guardate il <a href="https://bollettini.aineva.it" target="_blank" rel="noopener">bollettino valanghe</a> e chiamate i rifugi. Emergenze: <b>112</b>.</p>
-<div class="w fil"><label>Valle<select id="f-val"><option value="">Tutte</option><option value="Devero">Alpe Devero</option><option value="Formazza">Val Formazza</option><option value="Veglia">Alpe Veglia</option><option value="Agarina">Valle Agarina</option><option value="Bognanco">Bognanco e Domobianca</option><option value="Antrona">Valle Antrona</option><option value="Anzasca">Valle Anzasca</option><option value="Vigezzo">Val Vigezzo</option><option value="Strona">Valle Strona</option></select></label>
+<div class="w fil"><label>Valle<select id="f-val"><option value="">Tutte</option><option value="Devero">Alpe Devero</option><option value="Formazza">Val Formazza</option><option value="Veglia">Alpe Veglia</option><option value="Agarina">Valle Agarina</option><option value="Bognanco">Bognanco e Domobianca</option><option value="Antrona">Valle Antrona</option><option value="Anzasca">Valle Anzasca</option><option value="Vigezzo">Val Vigezzo</option><option value="Strona">Valle Strona</option><option value="Valsesia">Valsesia</option></select></label>
 <label>Durata totale<select id="f-ore"><option value="99">Qualsiasi</option><option value="3">Fino a 3 ore</option><option value="5">Fino a 5 ore</option><option value="6">Fino a 6 ore</option><option value="7">Fino a 7 ore</option></select></label>
 <label>Difficoltà<select id="f-dif"><option value="3">Tutte</option><option value="1">Solo T, facile</option><option value="2">Fino a E</option></select></label>
 <label>Mostra<select id="f-dia"><option value="">Tutti i laghi</option><option value="no">Da vedere</option><option value="visto">Già visti</option><option value="pref">Preferiti</option></select></label></div>
@@ -19,7 +19,7 @@
 <p>Distanza e tempo da fare sono stime lungo la traccia. Salita e discesa sono calcolate fra quote note (alpeggi, passi, laghi), non misurate dal telefono: i saliscendi in mezzo non sono contati.</p><p>Partite con almeno 1,5 litri d'acqua a testa: le fontane possono essere chiuse o asciutte.</p>
 <p>Il diario e le vostre foto restano solo su questo telefono. Le altre foto vengono da Wikimedia Commons: autore e licenza sono nella scheda del lago. Dati sentieri © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, licenza ODbL.</p></section></div>
 <div id="tutti" hidden><div class="barra"><button id="g-ind">Indietro</button><b>Cartina dei laghi</b></div><div id="generale"></div>
-<div class="leg"><span><i class="lg" style="background:#0b7f8c"></i>T facile</span><span><i class="lg" style="background:#1f2f8f"></i>E medio</span><span><i class="lg" style="background:#d0241b"></i>EE esperti</span><span><i class="lg vi" style="border-color:#1f2f8f">✓</i>già visto, bordo secondo la difficoltà</span><span><i class="lg al"></i>altri della provincia</span><button id="g-io">Dove sono</button><span id="g-msg" role="status"></span></div></div>
+<div class="leg"><span><i class="lg" style="background:#0b7f8c"></i>T facile</span><span><i class="lg" style="background:#1f2f8f"></i>E medio</span><span><i class="lg" style="background:#d0241b"></i>EE esperti</span><span><i class="lg vi" style="border-color:#1f2f8f">✓</i>già visto, bordo secondo la difficoltà</span><span><i class="lg al"></i>altri, senza scheda</span><button id="g-io">Dove sono</button><span id="g-msg" role="status"></span></div></div>
 <div id="scheda" hidden>
 <div class="barra"><button id="indietro">Indietro</button><b id="titolo"></b></div>
 <div id="zona"><div id="vista"><div id="mappa"></div>
@@ -30,4 +30,4 @@
 <tr><th>Distanza</th><td id="c-d1"></td><td id="c-d2"></td></tr><tr><th>Tempo</th><td id="c-t1"></td><td id="c-t2"></td></tr><tr><th>Salita</th><td id="c-s1"></td><td id="c-s2"></td></tr><tr><th>Discesa</th><td id="c-g1"></td><td id="c-g2"></td></tr></tbody></table><p id="c-n" class="st"></p><div class="b"><button id="verso" hidden>Cambia andata/ritorno</button><button id="azzera" hidden>Azzera conteggi</button></div></div>
 <div class="az"><button id="gps" class="pri">Avvia GPS</button><button id="intera">Tutto il giro</button><button id="sfondo">Sfondo: carta</button></div><p class="pronto" role="status"></p>
 <div class="w" id="testo"></div></div>
-<script src="vendor/leaflet.js"></script><script>window.L_leaflet=window.L.noConflict()</script><script src="dati.js?v=19"></script><script src="laghi.js?v=19"></script><script src="app.js?v=19"></script></body></html>
+<script src="vendor/leaflet.js"></script><script>window.L_leaflet=window.L.noConflict()</script><script src="dati.js?v=20"></script><script src="laghi.js?v=20"></script><script src="app.js?v=20"></script></body></html>
