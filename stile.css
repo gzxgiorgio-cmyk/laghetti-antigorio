@@ -25,3 +25,5 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 #generale{height:calc(100dvh - 170px);min-height:300px;background:#eef0e6;z-index:0}.leg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;font-size:14px}.leg span{display:flex;align-items:center;gap:6px}
 .lg{display:inline-block;box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #111;color:#fff;font:800 12px/14px system-ui;text-align:center}.et>.lg{position:absolute;left:7px;top:7px}.lg.al{width:12px;height:12px;background:#9db4b2;border-width:2px}.ln{position:absolute;transform:translate(-50%,-50%);font:700 13px/1.1 system-ui,sans-serif;color:#111;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
 .leaflet-popup-content{font-size:15px;line-height:1.45}.leaflet-popup-content .btn{margin-top:8px;color:#fff;background:#0b7f8c;border-color:#0b7f8c}
+
+.pronto{font-size:15px;margin-top:10px;margin-bottom:10px;font-weight:600}.pronto.si{color:var(--pronto)}:root{--pronto:light-dark(#0b6b3a,#7fdcA8)}

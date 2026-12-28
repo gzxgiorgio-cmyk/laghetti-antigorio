@@ -2,15 +2,16 @@
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Laghetti dell'Ossola</title><meta name="description" content="Laghi alpini dell'Ossola: mappa, numeri dei sentieri e GPS">
 <meta name="theme-color" content="#f4b92f"><link rel="manifest" href="manifest.webmanifest?v=9"><link rel="icon" href="icona.svg?v=9"><link rel="apple-touch-icon" href="icona-192.png?v=9">
-<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="stile.css?v=15"></head><body>
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="stile.css?v=16"></head><body>
 <div id="elenco">
 <header><div class="w"><h1>Laghetti dell'Ossola</h1><p>Scegliete il lago, seguite il numero del sentiero, controllate la posizione.</p></div></header>
 <p class="neve w"><b>Tempi e difficoltà valgono d'estate, senza neve.</b> Con la neve guardate il <a href="https://bollettini.aineva.it" target="_blank" rel="noopener">bollettino valanghe</a> e chiamate i rifugi. Emergenze: <b>112</b>.</p>
-<div class="w fil"><label>Valle<select id="f-val"><option value="">Tutte</option><option value="Devero">Alpe Devero</option><option value="Formazza">Val Formazza</option><option value="Veglia">Alpe Veglia</option><option value="Agarina">Valle Agarina</option><option value="Bognanco">Bognanco e Domobianca</option><option value="Antrona">Valle Antrona</option><option value="Vigezzo">Val Vigezzo</option><option value="Strona">Valle Strona</option></select></label>
+<div class="w fil"><label>Valle<select id="f-val"><option value="">Tutte</option><option value="Devero">Alpe Devero</option><option value="Formazza">Val Formazza</option><option value="Veglia">Alpe Veglia</option><option value="Agarina">Valle Agarina</option><option value="Bognanco">Bognanco e Domobianca</option><option value="Antrona">Valle Antrona</option><option value="Anzasca">Valle Anzasca</option><option value="Vigezzo">Val Vigezzo</option><option value="Strona">Valle Strona</option></select></label>
 <label>Durata totale<select id="f-ore"><option value="99">Qualsiasi</option><option value="3">Fino a 3 ore</option><option value="5">Fino a 5 ore</option><option value="6">Fino a 6 ore</option><option value="7">Fino a 7 ore</option></select></label>
 <label>Difficoltà<select id="f-dif"><option value="3">Tutte</option><option value="1">Solo T, facile</option><option value="2">Fino a E</option></select></label>
 <label>Mostra<select id="f-dia"><option value="">Tutti i laghi</option><option value="no">Da vedere</option><option value="visto">Già visti</option><option value="pref">Preferiti</option></select></label></div>
 <div class="w"><a class="btn pri" href="#cartina">Vedi i laghi sulla cartina</a></div><p class="w" id="conta" role="status"></p><div class="w" id="lista"></div>
+<p class="w pronto" role="status"></p>
 <section class="w piede"><h2>Prima di partire</h2>
 <p>Aprite l'app a casa con il Wi-Fi e scorrete la mappa del giro: tracce, numeri e schede restano sul telefono, e così anche le zone di mappa già viste.</p>
 <p><b>T</b> turistico, sentiero facile. <b>E</b> escursionistico, serve un po' di allenamento. <b>EE</b> per escursionisti esperti.</p>
@@ -27,6 +28,6 @@
 <div id="guida" aria-live="polite"><div id="num" class="segno"></div><div><b id="g1"></b><span id="g2"></span></div></div></div>
 <div id="conti"><div class="pista"><i id="barra"></i></div><table><thead><tr><th></th><th>Fatto</th><th>Da fare</th></tr></thead><tbody>
 <tr><th>Distanza</th><td id="c-d1"></td><td id="c-d2"></td></tr><tr><th>Tempo</th><td id="c-t1"></td><td id="c-t2"></td></tr><tr><th>Salita</th><td id="c-s1"></td><td id="c-s2"></td></tr><tr><th>Discesa</th><td id="c-g1"></td><td id="c-g2"></td></tr></tbody></table><p id="c-n" class="st"></p><div class="b"><button id="verso" hidden>Cambia andata/ritorno</button><button id="azzera" hidden>Azzera conteggi</button></div></div>
-<div class="az"><button id="gps" class="pri">Avvia GPS</button><button id="intera">Tutto il giro</button><button id="sfondo">Sfondo: carta</button></div>
+<div class="az"><button id="gps" class="pri">Avvia GPS</button><button id="intera">Tutto il giro</button><button id="sfondo">Sfondo: carta</button></div><p class="pronto" role="status"></p>
 <div class="w" id="testo"></div></div>
-<script src="vendor/leaflet.js"></script><script>window.L_leaflet=window.L.noConflict()</script><script src="dati.js?v=15"></script><script src="laghi.js?v=15"></script><script src="app.js?v=15"></script></body></html>
+<script src="vendor/leaflet.js"></script><script>window.L_leaflet=window.L.noConflict()</script><script src="dati.js?v=16"></script><script src="laghi.js?v=16"></script><script src="app.js?v=16"></script></body></html>

@@ -149,3 +149,7 @@ $('indietro').onclick=()=>{if(history.length>1&&dalla)history.back();else locati
 function vai(e){dalla=!!e?.oldURL&&/(#cartina|#)?$/.test(e.oldURL)&&!L.some(x=>e.oldURL.endsWith('#'+x.id));ferma();if(document.body.classList.contains('piena'))piena(false);const l=L.find(x=>'#'+x.id==location.hash);if(l)scheda(l);else if(location.hash=='#cartina')generale();else{cur=null;$('scheda').hidden=true;$('tutti').hidden=true;$('elenco').hidden=false;elenco()}}
 addEventListener('hashchange',vai);vai();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// dice se l'app e' davvero salvata sul telefono, controllando i file uno per uno
+async function pronta(){let ok=false;try{const k=(await caches.keys()).filter(x=>x.startsWith('laghetti-'));for(const n of k){const c=await caches.open(n);const r=await Promise.all(['index.html','app.js','stile.css','dati.js','laghi.js','vendor/leaflet.js','vendor/leaflet.css'].map(f=>c.match(f)));if(r.every(Boolean))ok=true}ok=ok&&!!navigator.serviceWorker.controller}catch{}
+document.querySelectorAll('.pronto').forEach(e=>{e.classList.toggle('si',ok);e.textContent=ok?'✓ Salvata sul telefono: tracce, numeri e GPS funzionano senza internet.':navigator.onLine?'Sto salvando l\'app sul telefono: tenetela aperta ancora un momento.':'Non ancora salvata su questo telefono: apritela una volta con internet prima di partire.'});return ok}
+(async()=>{for(let i=0;i<60&&!await pronta();i++)await new Promise(r=>setTimeout(r,2000));navigator.storage?.persist?.().catch(()=>{})})();
