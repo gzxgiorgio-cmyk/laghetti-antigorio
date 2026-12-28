@@ -1,4 +1,4 @@
-# Laghetti Valle Antigorio
+# Laghetti Alta Ossola
 Web app per scegliere un lago alpino e seguirne il sentiero, con numeri dei segnavia e GPS.
 
 - `laghi.js`: testi delle schede. `dati.js` e `gpx/`: tracce e mappa estratte da OpenStreetMap il 28/12/2026.

@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Laghetti Valle Antigorio</title><meta name="description" content="Laghi alpini dell'Alpe Devero e dintorni: mappa, numeri dei sentieri e GPS">
+<title>Laghetti Alta Ossola</title><meta name="description" content="Laghi alpini dell'alta Ossola: mappa, numeri dei sentieri e GPS">
 <meta name="theme-color" content="#f4b92f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icona.svg"><link rel="apple-touch-icon" href="icona-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="stile.css"></head><body>
 <div id="elenco">
-<header><div class="w"><h1>Laghetti della Valle Antigorio</h1><p>Scegliete il lago, seguite il numero del sentiero, controllate la posizione.</p></div></header>
+<header><div class="w"><h1>Laghetti dell'Alta Ossola</h1><p>Scegliete il lago, seguite il numero del sentiero, controllate la posizione.</p></div></header>
 <p class="neve w"><b>Tempi e difficoltà valgono d'estate, senza neve.</b> Con la neve guardate il <a href="https://bollettini.aineva.it" target="_blank" rel="noopener">bollettino valanghe</a> e chiamate i rifugi. Emergenze: <b>112</b>.</p>
-<div class="w fil"><label>Durata totale<select id="f-ore"><option value="99">Qualsiasi</option><option value="3">Fino a 3 ore</option><option value="5">Fino a 5 ore</option><option value="6">Fino a 6 ore</option></select></label>
+<div class="w fil"><label>Valle<select id="f-val"><option value="">Tutte</option><option value="Devero">Alpe Devero</option><option value="Formazza">Val Formazza</option><option value="Veglia">Alpe Veglia</option><option value="Agarina">Valle Agarina</option></select></label>
+<label>Durata totale<select id="f-ore"><option value="99">Qualsiasi</option><option value="3">Fino a 3 ore</option><option value="5">Fino a 5 ore</option><option value="6">Fino a 6 ore</option><option value="7">Fino a 7 ore</option></select></label>
 <label>Difficoltà<select id="f-dif"><option value="3">Tutte</option><option value="1">Solo T, facile</option><option value="2">Fino a E</option></select></label>
 <label>Mostra<select id="f-dia"><option value="">Tutti i laghi</option><option value="no">Da vedere</option><option value="visto">Già visti</option><option value="pref">Preferiti</option></select></label></div>
 <p class="w" id="conta" role="status"></p><div class="w" id="lista"></div>

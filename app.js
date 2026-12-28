@@ -16,7 +16,7 @@ const oreV=m=>m<60?Math.floor(m)+' min':Math.floor(m/60)+' h '+Math.floor(m%60);
 const z10=x=>Math.round(x/10)*10+' m';
 
 /* foto: vostre (sul telefono) oppure da Wikimedia Commons, con autore e licenza letti dalla pagina del file */
-const FOTO={streghe:'Devero Lago delle Streghe.jpg',nero:'Lago Nero (Devero).jpg',devero:'Alpe Devero, Codelago.jpg',pianboglio:'Codelago e Pianboglio.jpg',agaro:'Lago Agaro1.jpg',avino:"Lago d'Avino vista d'insieme.png"};
+const FOTO={streghe:'Devero Lago delle Streghe.jpg',nero:'Lago Nero (Devero).jpg',devero:'Alpe Devero, Codelago.jpg',pianboglio:'Codelago e Pianboglio.jpg',agaro:'Lago Agaro1.jpg',avino:"Lago d'Avino vista d'insieme.png",strveglia:'Lago delle Streghe (Alpe Veglia).jpg',castel:'Alta Val Formazza - Lago Castel.jpg',vannino:'Lago Vannino.jpg',morasco:'Il lago di Morasco.jpg',sabbione:'Lago dei Sabbioni 10.jpg',boden:'Lago Boden.tif'};
 const pulito=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').trim(),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let commons={};try{commons=JSON.parse(localStorage.getItem('laghetti-commons'))||{}}catch{}
 const mia=i=>{try{return localStorage.getItem('laghetti-foto-'+i)}catch{return null}};
@@ -32,10 +32,10 @@ $('f-foto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const 
 if($('via'))$('via').onclick=()=>{try{localStorage.removeItem('laghetti-foto-'+i)}catch{}mostraFoto()}}
 
 /* elenco */
-function elenco(){const o=+$('f-ore').value,d=+$('f-dif').value,g=$('f-dia').value;const v=L.filter(l=>{const x=diario[l.id]||{};return l.h<=o&&R[l.d]<=d&&(!g||(g=='no'?!x.visto:x[g]))});
+function elenco(){const o=+$('f-ore').value,d=+$('f-dif').value,g=$('f-dia').value,va=$('f-val').value;const v=L.filter(l=>{const x=diario[l.id]||{};return (!va||l.v==va)&&l.h<=o&&R[l.d]<=d&&(!g||(g=='no'?!x.visto:x[g]))});
 $('conta').textContent=v.length?`${v.length} ${v.length==1?'lago':'laghi'} su ${L.length}`:'Nessun lago con questi filtri: provate ad allargarli.';
 $('lista').innerHTML=v.map(l=>{const x=diario[l.id]||{},p=P[l.id];return `<a class="c" href="#${l.id}">${quadro(l)}<div><h2>${l.n}</h2><span class="z">${l.z}, ${l.q}</span></div><span class="d">${l.d}</span><span class="r"><span>${l.t}</span><span>${l.s}</span></span><span class="r">${p?[...new Set(p.s.map(s=>s[0]).filter(Boolean))].map(segno).join(''):'<span class="z">Scheda senza traccia, per ora</span>'}${x.visto?'<b>Già visto</b>':''}${x.pref?'<b>Preferito</b>':''}</span></a>`}).join('')}
-for(const i of ['f-ore','f-dif','f-dia'])$(i).onchange=elenco;
+for(const i of ['f-val','f-ore','f-dif','f-dia'])$(i).onchange=elenco;
 
 /* mappa */
 let map,base,strati,eti,io,cer,cur=null,watch=null,segui=true,carta=true,ultimo=0,wl=null,fuoriDa=0;
@@ -57,7 +57,7 @@ const passo=156543*.69/2**z*120;for(let d=passo*.55;d<p.c.at(-1)/(p.ar?2:1);d+=p
 for(const[k,n,q,la,lo]of DATI.punti){const ll=[la,lo];if(k=='acqua')met(ll,'<svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 0C9 5 12 7 12 10.500A6 5.500 0 0 1 0 10.500C0 7 3 5 6 0z" fill="#fff"/></svg>','p',26,26,500);else if(k=='sorgente'&&z>13)met(ll,'S','p',26,26,400);else if(k=='rifugio')met(ll,n||'Rifugio','q',(n||'Rifugio').length*7+14,24,500)}
 if(z>13||!carta)for(const[k,n,q,la,lo]of DATI.punti)if((k=='luogo'||z>13)&&n&&!'acqua sorgente rifugio'.includes(k))met([la,lo],(k=='luogo'?'':'▲ ')+n+(q?' '+q:''),'n',n.length*6+30,18,100)}
 function disegna(l){creaMappa();strati.clearLayers();const p=P[l.id];if(!p)return;L_.polyline(p.p,{color:'#fff',weight:9,opacity:.9,interactive:false}).addTo(strati);L_.polyline(p.p,{color:'#d0241b',weight:4.5,interactive:false}).addTo(strati)}
-function inquadra(){if(cur&&P[cur.id])map.fitBounds(L_.latLngBounds(P[cur.id].p),{padding:[28,28],animate:false});etichette()}
+function inquadra(){if(cur&&P[cur.id])map.fitBounds(L_.latLngBounds(P[cur.id].p),{paddingTopLeft:[28,70],paddingBottomRight:[28,40],animate:false});etichette()}
 
 /* scheda */
 function scheda(l){cur=l;const p=P[l.id],x=diario[l.id]||{};$('elenco').hidden=true;$('scheda').hidden=false;$('titolo').textContent=l.n;scrollTo(0,0);
