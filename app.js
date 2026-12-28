@@ -29,7 +29,7 @@ function creaMappa(){if(map)return;const cv=L_.canvas({padding:.3});map=L_.map('
 base=L_.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:18,crossOrigin:true,attribution:'Dati © OpenStreetMap contributors, SRTM | Mappa © OpenTopoMap (CC-BY-SA)'}).addTo(map);map.attributionControl.setPrefix('Leaflet');
 for(const[n,g]of DATI.laghi)L_.polygon(g,{renderer:cv,color:'#0b7f8c',weight:1,fillColor:'#7fd0dc',fillOpacity:.55,interactive:false}).addTo(map);
 for(const[n,t,g]of DATI.vie)L_.polyline(g,{renderer:cv,color:n?'#7a3b2e':'#777',weight:t?2.2:1.4,dashArray:t?null:'5 4',opacity:.75,interactive:false}).addTo(map);
-map.createPane('io').style.zIndex=650;strati=L_.layerGroup().addTo(map);eti=L_.layerGroup().addTo(map);map.on('zoomend moveend',etichette);map.on('dragstart',()=>{segui=false;$('intera').textContent=watch!==null?'Torna a me':'Tutto il giro'})}
+map.createPane('io').style.zIndex=650;strati=L_.layerGroup().addTo(map);eti=L_.layerGroup().addTo(map);map.on('zoomend moveend',etichette);map.on('dragstart',()=>{segui=false;$('centra').hidden=watch===null;$('intera').textContent=watch!==null?'Torna a me':'Tutto il giro'})}
 function etichette(){if(!cur)return;eti.clearLayers();const z=map.getZoom(),b=map.getBounds().pad(.05),occ=[];
 const libero=(ll,w,h)=>{const q=map.latLngToContainerPoint(ll);if(occ.some(o=>Math.abs(o[0]-q.x)<(o[2]+w)/2&&Math.abs(o[1]-q.y)<(o[3]+h)/2))return false;occ.push([q.x,q.y,w,h]);return true};
 const met=(ll,h,c,w,hh,s)=>{if(b.contains(ll)&&libero(ll,w,hh))L_.marker(ll,{icon:ic(h,c),interactive:false,zIndexOffset:s}).addTo(eti)};
@@ -45,8 +45,8 @@ function inquadra(){if(cur&&P[cur.id])map.fitBounds(L_.latLngBounds(P[cur.id].p)
 
 /* scheda */
 function scheda(l){cur=l;const p=P[l.id],x=diario[l.id]||{};$('elenco').hidden=true;$('scheda').hidden=false;$('titolo').textContent=l.n;scrollTo(0,0);
-$('mappa').hidden=!p;document.querySelector('.az').hidden=!p;
-if(p){disegna(l);map.invalidateSize();inquadra()}
+document.querySelector('.az').hidden=!p;
+$('zona').hidden=!p;if(p){disegna(l);map.invalidateSize();inquadra();conti()}
 const km=p&&p.km;let seq='';if(p)seq='<h3>Numeri da seguire, in ordine</h3><div class="seq">'+p.s.filter(s=>p.c[s[2]]-p.c[s[1]]>=100).reduce((a,s)=>{const m=p.c[s[2]]-p.c[s[1]];const u=a.at(-1);if(u&&u[0]==s[0])u[1]+=m;else a.push([s[0],m]);return a},[]).map(s=>segno(s[0])+`<small>${m2t(s[1])}</small>`).join('')+`</div><p class="st">Traccia di ${String(km).replace('.',',')} km${p.ar?' fra andata e ritorno, per la stessa via':''}. Le frecce nere indicano il verso.</p><h3>Stima del giro intero</h3><p><b>${ore(p.t.at(-1))}</b> di cammino, soste escluse. Circa <b>${z10(p.su.at(-1))}</b> di salita e altrettanti di discesa, senza contare i piccoli saliscendi.</p>`;
 $('testo').innerHTML=`${seq}${p?'':'<p class="warn">Per questo lago manca ancora la traccia: usate una cartina o Organic Maps.</p>'}<p><b>${l.d}</b>, quota ${l.q}. ${l.t}. ${l.s}.</p><p>${l.c}</p>${l.w?`<p class="warn">${l.w}</p>`:''}<p>${l.seg}</p><h3>Acqua e ristoro</h3><p>${l.a}</p><h3>Punti di controllo</h3><ul class="ck">${l.ck.map(c=>`<li><span>${c[0]}</span><b>${c[1]}</b></li>`).join('')}</ul><h3>Accesso</h3><p>${l.acc}</p>${p?`<div class="b"><a class="btn" href="gpx/${l.id}.gpx" download="${l.id}.gpx">Scarica GPX per Organic Maps</a></div>`:''}
 <h3>Il vostro diario</h3><div class="b"><button data-k="visto" aria-pressed="${!!x.visto}">Già visto</button><button data-k="pref" aria-pressed="${!!x.pref}">Preferito</button></div><label for="nota">Note</label><textarea id="nota" maxlength="2000"></textarea><p class="st" id="esito" role="status"></p><p class="st">Fonti: ${l.f.map(f=>`<a href="${S[f][1]}" target="_blank" rel="noopener">${S[f][0]}</a>`).join(', ')}; tracce OpenStreetMap.</p>`;
@@ -69,6 +69,7 @@ function conti(){const p=P[cur.id],s=giro?giro.s:0,f=giro?(Date.now()-giro.t0)/6
 // dopo mezz'ora di cammino stimato il tempo restante si adatta al vostro passo
 const vostro=st>=30,k=vostro?Math.max(.6,Math.min(2,f/st)):1,da=re*k;
 $('c-d1').textContent=m2t0(v.m);$('c-d2').textContent=m2t0(p.c.at(-1)-s);$('c-t1').textContent=giro?oreV(f):'0 min';$('c-t2').textContent='circa '+ore(da);$('c-s1').textContent=z10(v.su);$('c-s2').textContent=z10(p.su.at(-1)-su);$('c-g1').textContent=z10(v.gi);$('c-g2').textContent=z10(p.giu.at(-1)-al(p,p.giu,s));
+$('m-e').textContent=giro?'Mancano':'Giro intero';$('m-d').textContent=m2t0(p.c.at(-1)-s);$('m-t').textContent=ore(da);$('m-s').textContent='↑ '+z10(p.su.at(-1)-su);$('m-g').textContent='↓ '+z10(p.giu.at(-1)-al(p,p.giu,s));
 $('barra').style.width=100*s/p.c.at(-1)+'%';const e=new Date(Date.now()+da*6e4);$('c-n').textContent=giro?`Arrivo previsto verso le ${e.getHours()}:${String(e.getMinutes()).padStart(2,'0')}, senza altre soste${vostro?', al vostro passo':''}.`:'Il tempo parte quando siete sulla traccia.';$('verso').hidden=!gemello;$('azzera').hidden=!giro}
 const m2t0=m=>m<10?'0 m':m2t(m);
 function posizione(g){const q=[g.coords.latitude,g.coords.longitude],ac=g.coords.accuracy,p=P[cur.id];ultimo=Date.now();
@@ -87,17 +88,24 @@ $('verso').onclick=()=>{if(!gemello||!giro)return;const v=giro.s;giro.s=giro.max
 $('azzera').onclick=()=>{if($('azzera').dataset.ok){giro=null;gemello=null;try{localStorage.removeItem(CH)}catch{}delete $('azzera').dataset.ok;$('azzera').textContent='Azzera conteggi';conti()}else{$('azzera').dataset.ok=1;$('azzera').textContent='Toccate ancora per azzerare';setTimeout(()=>{delete $('azzera').dataset.ok;$('azzera').textContent='Azzera conteggi'},4000)}};
 setInterval(()=>{if(watch!==null&&cur)conti()},20000);
 async function sveglia(){try{wl=await navigator.wakeLock?.request('screen')}catch{}}
-function ferma(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;giro=null;gemello=null;ultimo=0;wl?.release?.();wl=null;if(io){io.remove();cer.remove();io=cer=null}document.body.classList.remove('nav');$('gps').textContent='Avvia GPS';$('intera').textContent='Tutto il giro'}
-$('gps').onclick=()=>{if(watch!==null){ferma();map.invalidateSize();inquadra();return}
+function ferma(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;giro=null;gemello=null;ultimo=0;wl?.release?.();wl=null;if(io){io.remove();cer.remove();io=cer=null}document.body.classList.remove('nav');$('centra').hidden=true;$('gps').textContent='Avvia GPS';$('intera').textContent='Tutto il giro'}
+$('gps').onclick=()=>{if(watch!==null){ferma();conti();map.invalidateSize();inquadra();return}
 document.body.classList.add('nav');map.invalidateSize();segui=true;$('gps').textContent='Ferma GPS';$('intera').textContent='Tutto il giro';$('guida').className='';$('num').className='segno no';$('num').textContent='GPS';$('g1').textContent='Cerco la posizione…';$('g2').textContent='Tenete lo schermo acceso e il telefono all\'aperto.';
 if(!navigator.geolocation){$('g1').textContent='GPS non disponibile in questo browser';return}
 riprendi();conti();sveglia();watch=navigator.geolocation.watchPosition(posizione,e=>{if(ultimo&&Date.now()-ultimo<20000)return;$('guida').className='';$('num').className='segno no';$('num').textContent='GPS';$('g1').textContent=e.code==1?'Posizione non consentita':'Posizione non trovata';$('g2').textContent=e.code==1?'Consentite la posizione a questo sito nelle impostazioni del browser, poi riprovate.':'Spostatevi a cielo aperto: continuo a cercare.'},{enableHighAccuracy:true,maximumAge:3000,timeout:30000})};
 // posizione vecchia: non lasciare indicazioni che sembrano attuali
 setInterval(()=>{if(watch!==null&&ultimo&&Date.now()-ultimo>45000){$('guida').className='';$('num').className='segno no';$('num').textContent='GPS';$('g1').textContent='Posizione non aggiornata';$('g2').textContent=`Ultimo segnale ${Math.round((Date.now()-ultimo)/60000)||1} min fa. Non fidatevi del pallino.`}},10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&watch!==null)sveglia()});
-$('intera').onclick=()=>{if(watch!==null&&!segui){segui=true;$('intera').textContent='Tutto il giro';if(io)map.setView(io.getLatLng(),16,{animate:false})}else{segui=false;inquadra();if(watch!==null)$('intera').textContent='Torna a me'}};
+$('intera').onclick=()=>{$('centra').hidden=watch===null||!segui;if(watch!==null&&!segui){segui=true;$('intera').textContent='Tutto il giro';if(io)map.setView(io.getLatLng(),16,{animate:false})}else{segui=false;inquadra();if(watch!==null)$('intera').textContent='Torna a me'}};
+// schermo intero: la pagina riempie la finestra anche dove il browser non concede il vero schermo intero
+function piena(v){document.body.classList.toggle('piena',v);$('piena').textContent=v?'Riduci':'Schermo intero';try{const f=v?document.documentElement.requestFullscreen?.():document.fullscreenElement&&document.exitFullscreen();f?.catch?.(()=>{})}catch{}
+setTimeout(()=>{map.invalidateSize();if(watch!==null&&segui&&io)map.setView(io.getLatLng(),map.getZoom(),{animate:false});else if(watch===null)inquadra();etichette()},250)}
+$('piena').onclick=()=>piena(!document.body.classList.contains('piena'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('piena'))piena(false)});
+addEventListener('resize',()=>map&&map.invalidateSize());
+$('centra').onclick=()=>{segui=true;$('centra').hidden=true;$('intera').textContent='Tutto il giro';if(io)map.setView(io.getLatLng(),16,{animate:false})};
 $('sfondo').onclick=()=>{carta=!carta;carta?base.addTo(map):base.remove();$('sfondo').textContent='Sfondo: '+(carta?'carta':'semplice');etichette()};
 $('indietro').onclick=()=>{location.hash=''};
-function vai(){ferma();const l=L.find(x=>'#'+x.id==location.hash);if(l)scheda(l);else{cur=null;$('scheda').hidden=true;$('elenco').hidden=false;elenco()}}
+function vai(){ferma();if(document.body.classList.contains('piena'))piena(false);const l=L.find(x=>'#'+x.id==location.hash);if(l)scheda(l);else{cur=null;$('scheda').hidden=true;$('elenco').hidden=false;elenco()}}
 addEventListener('hashchange',vai);vai();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
