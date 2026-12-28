@@ -31,3 +31,11 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 .lg.vi{width:28px;height:28px;background:#ffc629;border-width:4px;color:#111;font:900 15px/20px system-ui;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #111}.et>.lg.vi{left:3px;top:3px}
 
 .cs,#titolo{display:flex;align-items:center;gap:9px}.cs>.lg,#titolo>.lg{flex:none;font-style:normal}.cs>.lg{margin:0 4px}.cs>.lg.vi{margin:0}#titolo>.lg.vi{margin:0 2px}
+
+/* lista: nome su una riga a tutta larghezza, sotto foto e dati */
+.c{gap:6px 12px}.c .cs{grid-column:1/-1;container-type:inline-size}.nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.25;font-size:min(21px,calc((100cqw - 40px)/(var(--n)*.58)))}
+.info{display:flex;flex-direction:column;gap:3px;min-width:0}
+#titolo{flex:1;min-width:0;container-type:inline-size}#titolo .nome{font-size:min(19px,calc((100cqw - 42px)/(var(--n)*.58)))}
+#indietro,#g-ind{font-size:24px;line-height:1;min-width:48px;padding:8px 12px}
+.c{grid-template-columns:84px 1fr}.c>.mini,.c>.info,.c>.d{grid-row:2}.c>.mini,.c>.d{grid-column:1}.c>.info{grid-column:2;font-size:15.5px;line-height:1.35}
+.c>.d{align-self:start;justify-self:start;margin:56px 0 0 4px;padding:1px 6px;font-size:13px;line-height:1.3;background:var(--bg);z-index:1}

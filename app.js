@@ -2,6 +2,10 @@
 const $=i=>document.getElementById(i),P=DATI.percorsi,R={T:1,E:2,EE:3};
 // simbolo del lago, uguale in lista, scheda e cartina: colore = difficoltà, oro con spunta = già visto
 const COL={T:'#0b7f8c',E:'#1f2f8f',EE:'#d0241b'},simbolo=(l,et='')=>{const a=et?` role="img" aria-label="${et}"`:' aria-hidden="true"';return (diario[l.id]||{}).visto?`<i class="lg vi" style="border-color:${COL[l.d]}"${a}>✓</i>`:`<i class="lg" style="background:${COL[l.d]}"${a}></i>`};
+// nome su una riga sola: senza la valle fra parentesi, che è già scritta sotto, e con il carattere adattato alla lunghezza
+const nome=l=>l.n.replace(/ \((Val Vogna|Formazza|Macugnaga)\)$/,''),nomeRiga=l=>`<span class="nome" style="--n:${nome(l).length}">${nome(l)}</span>`;
+// "7 h 30", "15 km" e "2332 m" non si spezzano a fine riga
+const unito=t=>t.replace(/(\d) (h|min|m|km)\b(?: (\d+)(?!\d* ?(?:h|m|km|min)\b))?/g,(_,a,u,b)=>a+'\u00a0'+u+(b?'\u00a0'+b:''));
 let diario={};try{diario=JSON.parse(localStorage.getItem('laghetti-diario'))||{}}catch{}
 const salva=()=>{try{localStorage.setItem('laghetti-diario',JSON.stringify(diario));return true}catch{return false}};
 const dist=(a,b)=>{const k=Math.cos(46.32*Math.PI/180);return 111195*Math.hypot(a[0]-b[0],(a[1]-b[1])*k)};
@@ -72,7 +76,7 @@ const riserva=i=>mia(i)||!commons[i]?'':`data-r="https://commons.wikimedia.org/w
 function filtrati(){const o=+$('f-ore').value,d=+$('f-dif').value,g=$('f-dia').value,va=$('f-val').value;return L.filter(l=>{const x=diario[l.id]||{};return (!va||l.v==va)&&l.h<=o&&R[l.d]<=d&&(!g||(g=='no'?!x.visto:x[g]))});}
 function elenco(){const v=filtrati();
 $('conta').textContent=v.length?`${v.length} ${v.length==1?'lago':'laghi'} su ${L.length}`:'Nessun lago con questi filtri: provate ad allargarli.';
-$('lista').innerHTML=v.map(l=>{const x=diario[l.id]||{},p=P[l.id];return `<a class="c" href="#${l.id}">${quadro(l)}<div><h2 class="cs">${simbolo(l)}<span>${l.n}</span></h2><span class="z">${l.z}, ${l.q}</span></div><span class="d">${l.d}</span><span class="r"><span>${l.t}</span><span>${l.s}</span></span><span class="r">${p?[...new Set(p.s.map(s=>s[0]).filter(Boolean))].map(segno).join(''):'<span class="z">Scheda senza traccia, per ora</span>'}${x.visto?'<b>Già visto</b>':''}${x.pref?'<b>Preferito</b>':''}</span></a>`}).join('')}
+$('lista').innerHTML=v.map(l=>{const x=diario[l.id]||{},p=P[l.id];return `<a class="c" href="#${l.id}"><h2 class="cs">${simbolo(l)}${nomeRiga(l)}</h2>${quadro(l)}<div class="info"><span class="z">${unito(l.z+", "+l.q)}</span><span>${unito(l.t)}</span><span>${unito(l.s)}</span></div><span class="d">${l.d}</span><span class="r">${p?[...new Set(p.s.map(s=>s[0]).filter(Boolean))].map(segno).join(''):'<span class="z">Scheda senza traccia, per ora</span>'}${x.visto?'<b>Già visto</b>':''}${x.pref?'<b>Preferito</b>':''}</span></a>`}).join('')}
 for(const i of ['f-val','f-ore','f-dif','f-dia'])$(i).onchange=elenco;
 
 /* mappa */
@@ -111,7 +115,7 @@ $('g-ind').onclick=()=>{location.hash=''};
 $('g-io').onclick=()=>{const m=$('g-msg');if(!navigator.geolocation){m.textContent='GPS non disponibile.';return}m.textContent='Cerco la posizione…';navigator.geolocation.getCurrentPosition(g=>{const q=[g.coords.latitude,g.coords.longitude];ioG?.remove();ioG=L_.circleMarker(q,{radius:9,color:'#fff',weight:3,fillColor:'#1464c0',fillOpacity:1}).addTo(gen);gen.setView(q,13,{animate:false});m.textContent=''},e=>{m.textContent=e.code==1?'Consentite la posizione a questo sito nelle impostazioni del browser.':'Posizione non trovata: riprovate all\'aperto.'},{enableHighAccuracy:true,timeout:20000})};
 
 /* scheda */
-function titola(l){$('titolo').innerHTML=simbolo(l,`Difficoltà ${l.d}${(diario[l.id]||{}).visto?', già visto':''}`)+`<span>${l.n}</span>`}
+function titola(l){$('titolo').innerHTML=simbolo(l,`Difficoltà ${l.d}${(diario[l.id]||{}).visto?', già visto':''}`)+nomeRiga(l)}
 function scheda(l){cur=l;const p=P[l.id],x=diario[l.id]||{};$('elenco').hidden=true;$('tutti').hidden=true;$('scheda').hidden=false;titola(l);scrollTo(0,0);
 document.querySelector('.az').hidden=!p;
 $('zona').hidden=!p;if(p){disegna(l);map.invalidateSize();inquadra();conti()}
