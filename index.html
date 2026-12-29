@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Laghetti alpini</title><meta name="description" content="Laghi alpini di Ossola, Sempione, Valsesia, Biellese e Valle d'Aosta: mappa, numeri dei sentieri e GPS">
 <meta name="theme-color" content="#f4b92f"><link rel="manifest" href="manifest.webmanifest?v=9"><link rel="icon" href="icona.svg?v=9"><link rel="apple-touch-icon" href="icona-192.png?v=9">
-<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="stile.css?v=34"></head><body>
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="stile-35.css?v=35"></head><body>
 <div id="elenco">
 <header><div class="w"><h1>Laghetti alpini</h1><p>Ossola, Sempione, Valsesia, Biellese e bassa Valle d'Aosta. Scegliete il lago, seguite il numero, controllate la posizione.</p></div></header>
 <p class="neve w"><b>Tempi e difficoltà valgono d'estate, senza neve.</b> Con la neve guardate il <a href="https://bollettini.aineva.it" target="_blank" rel="noopener">bollettino valanghe</a> e chiamate i rifugi. Emergenze: <b>112</b>.</p>
@@ -31,4 +31,5 @@
 <tr><th>Distanza</th><td id="c-d1"></td><td id="c-d2"></td></tr><tr><th>Tempo</th><td id="c-t1"></td><td id="c-t2"></td></tr><tr><th>Salita</th><td id="c-s1"></td><td id="c-s2"></td></tr><tr><th>Discesa</th><td id="c-g1"></td><td id="c-g2"></td></tr></tbody></table><p id="c-n" class="st"></p><div class="b"><button id="verso" hidden>Cambia andata/ritorno</button><button id="azzera" hidden>Azzera conteggi</button></div></div>
 <div class="az"><button id="gps" class="pri">Avvia GPS</button><button id="intera">Tutto il giro</button><button id="sfondo">Sfondo: carta</button></div><p class="pronto" role="status"></p>
 <div class="w" id="testo"></div></div>
-<script src="vendor/leaflet.js"></script><script>window.L_leaflet=window.L.noConflict()</script><script src="dati.js?v=34"></script><script src="laghi.js?v=34"></script><script src="app.js?v=34"></script></body></html>
+<script src="vendor/leaflet.js"></script><script>window.L_leaflet=window.L.noConflict()</script><script src="dati-35.js?v=35"></script><script src="laghi-35.js?v=35"></script><script>if(typeof DATI==='undefined'||typeof L==='undefined'){document.body.insertAdjacentHTML('afterbegin','<p style="padding:16px;font:600 18px sans-serif">Sto scaricando le tracce nuove. La rete è lenta: tenete aperta la pagina.</p>');let n=0;try{n=+sessionStorage.prova||0;sessionStorage.prova=n+1}catch{}if(n<5&&'serviceWorker'in navigator){const r=()=>location.reload();navigator.serviceWorker.addEventListener('controllerchange',r);navigator.serviceWorker.register('sw.js').catch(()=>{});setTimeout(r,25000)}}</script>
+<script src="app-35.js?v=35"></script></body></html>
