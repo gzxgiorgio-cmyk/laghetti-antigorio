@@ -54,3 +54,5 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 #f-dif [data-d=T][aria-pressed=true]{background:#0b7f8c;color:#fff}#f-dif [data-d=E][aria-pressed=true]{background:#1f2f8f;color:#fff}#f-dif [data-d=EE][aria-pressed=true]{background:#d0241b;color:#fff}
 .tipi .lg{font-style:normal}.tipi .lg.vi{border-color:#4c615f}.lg.nv{width:28px;height:28px;border:3px solid #8a9b98;background:#fff;box-shadow:none}
 .fil{padding-bottom:14px}
+
+.segno.gi{background:#ffd21f}

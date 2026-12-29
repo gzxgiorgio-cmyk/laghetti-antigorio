@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Laghetti di Ossola e Valsesia</title><meta name="description" content="Laghi alpini di Ossola e Valsesia: mappa, numeri dei sentieri e GPS">
+<title>Laghetti alpini</title><meta name="description" content="Laghi alpini di Ossola, Valsesia e Valle d'Aosta: mappa, numeri dei sentieri e GPS">
 <meta name="theme-color" content="#f4b92f"><link rel="manifest" href="manifest.webmanifest?v=9"><link rel="icon" href="icona.svg?v=9"><link rel="apple-touch-icon" href="icona-192.png?v=9">
-<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="stile.css?v=29"></head><body>
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="stile.css?v=30"></head><body>
 <div id="elenco">
-<header><div class="w"><h1>Laghetti di Ossola e Valsesia</h1><p>Scegliete il lago, seguite il numero del sentiero, controllate la posizione.</p></div></header>
+<header><div class="w"><h1>Laghetti alpini</h1><p>Ossola, Valsesia e Valle del Lys. Scegliete il lago, seguite il numero, controllate la posizione.</p></div></header>
 <p class="neve w"><b>Tempi e difficoltà valgono d'estate, senza neve.</b> Con la neve guardate il <a href="https://bollettini.aineva.it" target="_blank" rel="noopener">bollettino valanghe</a> e chiamate i rifugi. Emergenze: <b>112</b>.</p>
 <div class="w fil"><input id="f-q" type="search" placeholder="Cerca un lago per nome" aria-label="Cerca un lago per nome" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
 <div class="tipi"><div role="group" aria-label="Difficoltà" id="f-dif"><button data-d="" aria-pressed="true">Tutti</button><button data-d="T" aria-pressed="false">T</button><button data-d="E" aria-pressed="false">E</button><button data-d="EE" aria-pressed="false">EE</button></div>
 <div role="group" aria-label="Diario" id="f-dia"><button data-g="visto" aria-pressed="false" aria-label="Già visti" title="Già visti"><i class="lg vi" aria-hidden="true">✓</i></button><button data-g="no" aria-pressed="false" aria-label="Da vedere" title="Da vedere"><i class="lg nv" aria-hidden="true"></i></button></div></div>
-<label>Valle<select id="f-val"><option value="">Tutte</option><option value="Devero">Alpe Devero</option><option value="Formazza">Val Formazza</option><option value="Veglia">Alpe Veglia</option><option value="Agarina">Valle Agarina</option><option value="Bognanco">Bognanco e Domobianca</option><option value="Antrona">Valle Antrona</option><option value="Anzasca">Valle Anzasca</option><option value="Vigezzo">Val Vigezzo</option><option value="Strona">Valle Strona</option><option value="Valsesia">Valsesia</option></select></label>
+<label>Valle<select id="f-val"><option value="">Tutte</option><option value="Devero">Alpe Devero</option><option value="Formazza">Val Formazza</option><option value="Veglia">Alpe Veglia</option><option value="Agarina">Valle Agarina</option><option value="Bognanco">Bognanco e Domobianca</option><option value="Antrona">Valle Antrona</option><option value="Anzasca">Valle Anzasca</option><option value="Vigezzo">Val Vigezzo</option><option value="Strona">Valle Strona</option><option value="Valsesia">Valsesia</option><option value="Lys">Valle del Lys, Aosta</option></select></label>
 <label>Durata totale<select id="f-ore"><option value="99">Qualsiasi</option><option value="3">Fino a 3 ore</option><option value="5">Fino a 5 ore</option><option value="6">Fino a 6 ore</option><option value="7">Fino a 7 ore</option></select></label></div>
 <div class="w"><a class="btn pri" href="#cartina">Vedi i laghi sulla cartina</a></div><p class="w" id="conta" role="status"></p><div class="w" id="lista"></div>
 <p class="w pronto" role="status"></p>
 <section class="w piede"><h2>Prima di partire</h2>
 <p>Aprite l'app a casa con il Wi-Fi e scorrete la mappa del giro: tracce, numeri e schede restano sul telefono, e così anche le zone di mappa già viste.</p>
 <p><b>T</b> turistico, sentiero facile. <b>E</b> escursionistico, serve un po' di allenamento. <b>EE</b> per escursionisti esperti.</p>
-<p>Le tracce vengono da OpenStreetMap (28 dicembre 2026) e non sono state provate sul posto. Se i segnavia dicono altro, seguite i segnavia. Portate una cartina di carta (Kompass 89) e una batteria di scorta.</p>
+<p>Le tracce vengono da OpenStreetMap (28-29 dicembre 2026) e non sono state provate sul posto. Se i segnavia dicono altro, seguite i segnavia. In Valle d'Aosta i segnavia sono gialli con il numero nero. Portate una cartina di carta della zona e una batteria di scorta.</p>
 <p>Distanza e tempo da fare sono stime lungo la traccia. Salita e discesa sono calcolate fra quote note (alpeggi, passi, laghi), non misurate dal telefono: i saliscendi in mezzo non sono contati.</p><p>Partite con almeno 1,5 litri d'acqua a testa: le fontane possono essere chiuse o asciutte.</p>
 <p>Il diario e le foto aggiunte restano solo su questo telefono. Le altre foto vengono da Wikimedia Commons: autore e licenza sono nella scheda del lago. Dati sentieri © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, licenza ODbL.</p></section></div>
 <div id="tutti" hidden><div class="barra"><button id="g-ind" aria-label="Indietro">←</button><b>Cartina dei laghi</b></div><div id="generale"></div>
@@ -31,4 +31,4 @@
 <tr><th>Distanza</th><td id="c-d1"></td><td id="c-d2"></td></tr><tr><th>Tempo</th><td id="c-t1"></td><td id="c-t2"></td></tr><tr><th>Salita</th><td id="c-s1"></td><td id="c-s2"></td></tr><tr><th>Discesa</th><td id="c-g1"></td><td id="c-g2"></td></tr></tbody></table><p id="c-n" class="st"></p><div class="b"><button id="verso" hidden>Cambia andata/ritorno</button><button id="azzera" hidden>Azzera conteggi</button></div></div>
 <div class="az"><button id="gps" class="pri">Avvia GPS</button><button id="intera">Tutto il giro</button><button id="sfondo">Sfondo: carta</button></div><p class="pronto" role="status"></p>
 <div class="w" id="testo"></div></div>
-<script src="vendor/leaflet.js"></script><script>window.L_leaflet=window.L.noConflict()</script><script src="dati.js?v=29"></script><script src="laghi.js?v=29"></script><script src="app.js?v=29"></script></body></html>
+<script src="vendor/leaflet.js"></script><script>window.L_leaflet=window.L.noConflict()</script><script src="dati.js?v=30"></script><script src="laghi.js?v=30"></script><script src="app.js?v=30"></script></body></html>

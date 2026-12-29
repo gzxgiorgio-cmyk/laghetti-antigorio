@@ -10,7 +10,8 @@ let diario={};try{diario=JSON.parse(localStorage.getItem('laghetti-diario'))||{}
 const salva=()=>{try{localStorage.setItem('laghetti-diario',JSON.stringify(diario));return true}catch{return false}};
 const dist=(a,b)=>{const k=Math.cos(46.32*Math.PI/180);return 111195*Math.hypot(a[0]-b[0],(a[1]-b[1])*k)};
 const m2t=m=>m<950?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
-const segno=n=>n?`<span class="segno">${n}</span>`:'<span class="segno no">senza numero</span>';
+const gi=n=>/^(AV\d|GSW|\d{1,2}[A-Z]?|10[35])$/.test((n||'').split('·')[0])?' gi':'';
+const segno=n=>n?`<span class="segno${gi(n)}">${n}</span>`:'<span class="segno no">senza numero</span>';
 // lunghezze cumulate
 // salita, discesa e tempo stimato, anch'essi cumulati. Passo: 4 km/h, 300 m/h in salita, 500 m/h in discesa
 for(const k in P){const p=P[k];p.c=[0];p.su=[0];p.giu=[0];for(let i=1;i<p.p.length;i++){const dz=p.z[i]-p.z[i-1];p.c[i]=p.c[i-1]+dist(p.p[i-1],p.p[i]);p.su[i]=p.su[i-1]+Math.max(0,dz);p.giu[i]=p.giu[i-1]+Math.max(0,-dz)}
@@ -23,6 +24,11 @@ const z10=x=>Math.round(x/10)*10+' m';
 
 /* foto: personali (sul telefono) oppure da Wikimedia Commons, con autore e licenza riportati dalla pagina del file (28/12/2026) */
 const commons={
+gabiet:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/LagoGabietJuly282024_02.jpg/500px-LagoGabietJuly282024_02.jpg",a:"Hagai Agmon-Snir",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:LagoGabietJuly282024_02.jpg"},
+pinter:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Laghi_del_Pinter.JPG/500px-Laghi_del_Pinter.JPG",a:"Francofranco56",l:"CC BY-SA 3.0",p:"https://commons.wikimedia.org/wiki/File:Laghi_del_Pinter.JPG"},
+barma:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Rifugio_Barma_tra_i_due_laghi_della_Barma.jpg/500px-Rifugio_Barma_tra_i_due_laghi_della_Barma.jpg",a:"Franco56",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Rifugio_Barma_tra_i_due_laghi_della_Barma.jpg"},
+vargno:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Vargno_Wiki_WAlps.jpg/500px-Vargno_Wiki_WAlps.jpg",a:"Western alps",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Vargno_Wiki_WAlps.jpg"},
+vecchia:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/LagodellaVecchia.jpg/500px-LagodellaVecchia.jpg",a:"Alessandro Vecchi",l:"CC BY-SA 3.0",p:"https://commons.wikimedia.org/wiki/File:LagodellaVecchia.jpg"},
 maccagno:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Alpe_Maccagno.jpg/500px-Alpe_Maccagno.jpg",a:"Matteo Delfitto",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Alpe_Maccagno.jpg"},
 streghe:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Devero_Lago_delle_Streghe.jpg/500px-Devero_Lago_delle_Streghe.jpg",a:"Lichinga",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Devero_Lago_delle_Streghe.jpg"},
 nero:{u:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Lago_Nero_%28Devero%29.jpg/500px-Lago_Nero_%28Devero%29.jpg",a:"BelPatty86",l:"CC BY-SA 4.0",p:"https://commons.wikimedia.org/wiki/File:Lago_Nero_%28Devero%29.jpg"},
@@ -78,7 +84,7 @@ const piano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().r
 // ordine alfabetico sul nome proprio: "Lago di Agaro" sta alla A
 const chiave=t=>piano(t).replace(/^(laghetto|laghetti|laghi|lago)\s+/,'').replace(/^(sopra la|alpe dei|di|del|della|delle|dei|d)\s+/,'');
 const ANCHE={camino:'casera nuova caudrola',streghe:'azzurro',devero:'codelago',brusiccia:'toro',laghetto:'seia superiore',boden:'superiore'};
-let tipo='',diar='';const cerca=()=>piano($('f-q').value).trim().split(/\s+/).filter(Boolean),ha=(t,q)=>{const w=' '+piano(t).replace(/[^a-z0-9]+/g,' ');return q.every(x=>w.includes(' '+x))};
+Object.assign(ANCHE,{chiaro:'kierse',vargno:'mont mars',barma:'lei long lungo balma',netscho:'netschò gastaldi',bluverde:'gressoney'});let tipo='',diar='';const cerca=()=>piano($('f-q').value).trim().split(/\s+/).filter(Boolean),ha=(t,q)=>{const w=' '+piano(t).replace(/[^a-z0-9]+/g,' ');return q.every(x=>w.includes(' '+x))};
 function filtrati(){const o=+$('f-ore').value,va=$('f-val').value,q=cerca(),v=L.filter(l=>{const x=diario[l.id]||{};return (!va||l.v==va)&&l.h<=o&&(!tipo||l.d==tipo)&&(!diar||(diar=='no'?!x.visto:x.visto))}).sort((a,b)=>chiave(a.n).localeCompare(chiave(b.n),'it'));if(!q.length)return v;
 const n=v.filter(l=>ha(l.n+' '+(ANCHE[l.id]||''),q));return n.length?n:v.filter(l=>ha(l.z+' '+l.ck[0][0],q))}
 const altriF=()=>{const q=cerca();return tipo||diar||$('f-val').value||+$('f-ore').value<99?[]:q.length?DATI.altri.filter(x=>ha(x[0],q)):DATI.altri};
@@ -104,7 +110,7 @@ const met=(ll,h,c,w,hh,s)=>{if(b.contains(ll)&&libero(ll,w,hh))L_.marker(ll,{ico
 if(io)libero(io.getLatLng(),30,30);const p=P[cur.id];
 if(p){met(p.p[0],'Partenza','q',70,24,900);
 const punto=d=>{let i=1;while(i<p.c.length-1&&p.c[i]<d)i++;const f=(d-p.c[i-1])/((p.c[i]-p.c[i-1])||1),a=p.p[i-1],e=p.p[i];return[[a[0]+(e[0]-a[0])*f,a[1]+(e[1]-a[1])*f],Math.atan2((e[1]-a[1])*.69,e[0]-a[0])*180/Math.PI]};
-for(const[n,a,e]of p.s){const l=p.c[e]-p.c[a];if(l<100)continue;const mpp=156543*.69/2**z,k=Math.max(1,Math.floor(l/(mpp*170)));for(let i=0;i<k;i++)met(punto(p.c[a]+l*(i+.5)/k)[0],n||'senza numero','segno'+(n?'':' no'),n?n.length*11+22:96,38,800)}
+for(const[n,a,e]of p.s){const l=p.c[e]-p.c[a];if(l<100)continue;const mpp=156543*.69/2**z,k=Math.max(1,Math.floor(l/(mpp*170)));for(let i=0;i<k;i++)met(punto(p.c[a]+l*(i+.5)/k)[0],n||'senza numero','segno'+(n?gi(n):' no'),n?n.length*11+22:96,38,800)}
 const passo=156543*.69/2**z*120;for(let d=passo*.55;d<p.c.at(-1)/(p.ar?2:1);d+=passo){const[q,g]=punto(d);met(q,`<span style="display:block;transform:rotate(${g}deg)"><svg width="20" height="26" viewBox="0 0 20 26"><path d="M10 1 19 25 10 19 1 25z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg></span>`,'f',22,22,300)}}
 for(const[k,n,q,la,lo]of DATI.punti){const ll=[la,lo];if(k=='acqua')met(ll,'<svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 0C9 5 12 7 12 10.500A6 5.500 0 0 1 0 10.500C0 7 3 5 6 0z" fill="#fff"/></svg>','p',26,26,500);else if(k=='sorgente'&&z>13)met(ll,'S','p',26,26,400);else if(k=='rifugio')met(ll,n||'Rifugio','q',(n||'Rifugio').length*7+14,24,500)}
 if(z>13||!carta)for(const[k,n,q,la,lo]of DATI.punti)if((k=='luogo'||z>13)&&n&&!'acqua sorgente rifugio'.includes(k))met([la,lo],(k=='luogo'?'':'▲ ')+n+(q?' '+q:''),'n',n.length*6+30,18,100)}
@@ -185,7 +191,7 @@ if(ac>100){box.className='';$('num').className='segno no';$('num').textContent='
 if(d>lim){fuoriDa++;box.className='fuori';$('num').className='segno no';$('num').textContent='fuori';$('g1').textContent=`Siete a ${m2t(d)} dalla traccia`;$('g2').textContent=d>1500?'Il giro parte dal punto segnato Partenza.':'Fermatevi, guardate la mappa e i segnavia.';if(fuoriDa==2&&d<1500&&navigator.vibrate)navigator.vibrate([300,150,300]);return}
 fuoriDa=0;if(!giro)giro={id:cur.id,t0:Date.now(),s,max:s,m:0,su:0,gi:0,t:0};
 // il "fatto" somma solo la strada percorsa davvero, non i salti fra andata e ritorno
-if(Math.abs(s-giro.s)>300&&alt&&Math.abs(alt[1]-giro.s)<300)giro.max=s;else if(s>giro.max){giro.m+=s-giro.max;giro.su+=al(p,p.su,s)-al(p,p.su,giro.max);giro.gi+=al(p,p.giu,s)-al(p,p.giu,giro.max);giro.t+=al(p,p.t,s)-al(p,p.t,giro.max);giro.max=s}giro.s=s;gemello=alt||null;salvaGiro();conti();box.className='';const k=p.s.findIndex(x=>i>x[1]&&i<=x[2]),t=p.s[k]||p.s.at(-1);$('num').className='segno'+(t[0]?'':' no');$('num').textContent=t[0]||'senza numero';
+if(Math.abs(s-giro.s)>300&&alt&&Math.abs(alt[1]-giro.s)<300)giro.max=s;else if(s>giro.max){giro.m+=s-giro.max;giro.su+=al(p,p.su,s)-al(p,p.su,giro.max);giro.gi+=al(p,p.giu,s)-al(p,p.giu,giro.max);giro.t+=al(p,p.t,s)-al(p,p.t,giro.max);giro.max=s}giro.s=s;gemello=alt||null;salvaGiro();conti();box.className='';const k=p.s.findIndex(x=>i>x[1]&&i<=x[2]),t=p.s[k]||p.s.at(-1);$('num').className='segno'+(t[0]?gi(t[0]):' no');$('num').textContent=t[0]||'senza numero';
 let j=k+1;while(p.s[j]&&(p.s[j][0]==t[0]||p.c[p.s[j][2]]-p.c[p.s[j][1]]<100))j++;const pr=p.s[j];
 $('g1').textContent=pr?`Tra ${m2t(p.c[pr[1]]-s)}: ${pr[0]?'prendete '+pr[0]:'tratto senza numero'}`:'Ultimo tratto';
 $('g2').textContent=quota+pre}
