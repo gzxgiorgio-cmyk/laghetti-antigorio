@@ -120,10 +120,16 @@ let map,base,strati,eti,io,cer,cur=null,watch=null,segui=true,carta=true,ultimo=
 const ic=(h,c)=>L_.divIcon({className:'et',html:`<span class="${c||''}">${h}</span>`,iconSize:[0,0]});
 const L_=window.L_leaflet;
 function creaMappa(){if(map)return;const cv=L_.canvas({padding:.3});map=L_.map('mappa',{maxZoom:18,minZoom:11,zoomSnap:.5,preferCanvas:true,zoomControl:true});
-base=L_.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:18,crossOrigin:true,attribution:'Dati © OpenStreetMap contributors, SRTM | Mappa © OpenTopoMap (CC-BY-SA)'}).addTo(map);map.attributionControl.setPrefix('Leaflet');
+base=L_.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{updateWhenIdle:false,updateWhenZooming:false,keepBuffer:3,maxNativeZoom:17,maxZoom:18,crossOrigin:true,attribution:'Dati © OpenStreetMap contributors, SRTM | Mappa © OpenTopoMap (CC-BY-SA)'}).addTo(map);map.attributionControl.setPrefix('Leaflet');
 for(const[n,g]of DATI.laghi)L_.polygon(g,{renderer:cv,color:'#0b7f8c',weight:1,fillColor:'#7fd0dc',fillOpacity:.55,interactive:false}).addTo(map);
-for(const[n,t,g]of DATI.vie)L_.polyline(g,{renderer:cv,color:n?'#7a3b2e':'#777',weight:t?2.2:1.4,dashArray:t?null:'5 4',opacity:.75,interactive:false}).addTo(map);
-map.createPane('io').style.zIndex=650;strati=L_.layerGroup().addTo(map);eti=L_.layerGroup().addTo(map);map.on('zoomend moveend',etichette);map.on('dragstart',()=>{segui=false;$('centra').hidden=watch===null;$('intera').textContent=watch!==null?'Torna a me':'Tutto il giro'})}
+rete=DATI.vie.map(([n,t,g])=>{let a=90,b=-90,c=180,d=-180;for(const[x,y]of g){if(x<a)a=x;if(x>b)b=x;if(y<c)c=y;if(y>d)d=y}return{n,t,g,b:[a,b,c,d],l:null,su:false}});reteCv=cv;riprova(base);
+map.createPane('io').style.zIndex=650;strati=L_.layerGroup().addTo(map);eti=L_.layerGroup().addTo(map);map.on('load',()=>{reteOk=true;sentieri()});map.on('moveend',()=>{sentieri();etichette()});map.on('dragstart',()=>{segui=false;$('centra').hidden=watch===null;$('intera').textContent=watch!==null?'Torna a me':'Tutto il giro'})}
+// si disegnano solo i sentieri vicini alla zona inquadrata: ridisegnarli tutti a ogni zoom rallenta il telefono
+let rete=[],reteCv,reteOk=false;
+function sentieri(){if(!reteOk)return;const v=map.getBounds(),q=k=>{const b=v.pad(k);return[b.getSouth(),b.getNorth(),b.getWest(),b.getEast()]},V=q(.35),F=q(1),in_=(b,w)=>b[1]>=w[0]&&b[0]<=w[1]&&b[3]>=w[2]&&b[2]<=w[3];
+for(const r of rete){if(!r.su){if(in_(r.b,V)){r.l??=L_.polyline(r.g,{renderer:reteCv,color:r.n?'#7a3b2e':'#777',weight:r.t?2.2:1.4,dashArray:r.t?null:'5 4',opacity:.75,interactive:false});r.l.addTo(map);r.su=true}}else if(!in_(r.b,F)){r.l.remove();r.su=false}}}
+// un riquadro non arrivato si richiede altre due volte
+function riprova(b){b.on('tileerror',e=>{const t=e.tile,n=+(t.dataset.n||0);if(n>1||!navigator.onLine)return;t.dataset.n=n+1;setTimeout(()=>{if(t.isConnected)t.src=b.getTileUrl(e.coords)},1500*(n+1))})}
 function etichette(){if(!cur)return;eti.clearLayers();const z=map.getZoom(),b=map.getBounds().pad(.05),occ=[];
 const libero=(ll,w,h)=>{const q=map.latLngToContainerPoint(ll);if(occ.some(o=>Math.abs(o[0]-q.x)<(o[2]+w)/2&&Math.abs(o[1]-q.y)<(o[3]+h)/2))return false;occ.push([q.x,q.y,w,h]);return true};
 const met=(ll,h,c,w,hh,s)=>{if(b.contains(ll)&&libero(ll,w,hh))L_.marker(ll,{icon:ic(h,c),interactive:false,zIndexOffset:s}).addTo(eti)};
@@ -139,7 +145,7 @@ function inquadra(){if(cur&&P[cur.id])map.fitBounds(L_.latLngBounds(P[cur.id].p)
 
 /* cartina generale */
 let gen,segniG,ioG;
-function creaGenerale(){if(gen)return;gen=L_.map('generale',{maxZoom:17,minZoom:9,zoomSnap:.5});L_.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,crossOrigin:true,attribution:'Dati © OpenStreetMap contributors, SRTM | Mappa © OpenTopoMap (CC-BY-SA)'}).addTo(gen);gen.attributionControl.setPrefix('Leaflet');
+function creaGenerale(){if(gen)return;gen=L_.map('generale',{maxZoom:17,minZoom:9,zoomSnap:.5});riprova(L_.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{updateWhenIdle:false,updateWhenZooming:false,keepBuffer:3,maxNativeZoom:17,crossOrigin:true,attribution:'Dati © OpenStreetMap contributors, SRTM | Mappa © OpenTopoMap (CC-BY-SA)'}).addTo(gen));gen.attributionControl.setPrefix('Leaflet');
 for(const k in P)L_.polyline(P[k].p,{color:'#d0241b',weight:2,opacity:.7,interactive:false}).addTo(gen);segniG=L_.layerGroup().addTo(gen);gen.on('zoomend',nomiG)}
 function nomiG(){segniG.clearLayers();const v=filtrati(),occ=[],q=v.map(l=>[l,gen.latLngToContainerPoint(DATI.pos[l.id])]);for(const[,p]of q)occ.push([p.x,p.y,24,24]);
 const sta=(x,y,w,h)=>{if(occ.some(o=>Math.abs(o[0]-x)<(o[2]+w)/2&&Math.abs(o[1]-y)<(o[3]+h)/2))return false;occ.push([x,y,w,h]);return true};
