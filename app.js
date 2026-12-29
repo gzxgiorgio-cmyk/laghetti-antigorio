@@ -130,7 +130,7 @@ function titola(l){$('titolo').innerHTML=simbolo(l,`Difficoltà ${l.d}${(diario[
 const DIF={T:'Turistico: strade e sentieri evidenti, senza passaggi difficili.',E:'Escursionistico: sentiero di montagna di solito segnato, anche ripido o sassoso. Servono scarponi e un po’ di allenamento.',EE:'Per escursionisti esperti: ci possono essere terreno ripido o sconnesso, traccia incerta o passaggi esposti. Serve passo sicuro.'};
 function tappe(l){const p=P[l.id],G=[],ini=l.ck[0][0].split(',')[0];for(const g of p.g){const t={n:g[0].split(' / ')[0],q:g[1],da:g[2],i:g[3],v:g.slice(4)};const u=G.at(-1);
 if(u&&(t.v[0]<300||u.v[0]<300||G.length==1&&u.n.startsWith(ini))){u.v=u.v.map((x,k)=>x+t.v[k]);u.n=t.n;u.q=t.q;u.i=t.i}else G.push(t)}
-return G.map((t,k)=>({...t,n:t.n=='Meta'?nome(l):t.n=='Partenza'?'Ritorno alla partenza':t.n,min:p.t[t.i]-(k?p.t[G[k-1].i]:0)}))}
+return G.map((t,k)=>({...t,n:t.n=='Meta'?l.fin||nome(l):t.n=='Partenza'?'Ritorno alla partenza':t.n,min:p.t[t.i]-(k?p.t[G[k-1].i]:0)}))}
 function pendio(t){const d=t.q-t.da,s=Math.abs(d)/t.v[0];if(s<.04)return 'quasi in piano';const v=d>0?'salita':'discesa';return s<.12?v+' dolce':s<.18?v+' regolare':s<.3?v+' ripida':v+' molto ripida'}
 function fondo(t){const [m,st,med,sc,ee,al,ro,gr,fu,gu]=t.v,r=[];if(st>.85*m)r.push('su strada o pista');else if(st>200)r.push(m2t(st)+' su strada o pista');
 if(al>30)r.push(m2t(al)+' segnati come terreno alpinistico');if(ee>100)r.push(ee>.85*m?'tratto EE':m2t(ee)+' di tratto EE');
