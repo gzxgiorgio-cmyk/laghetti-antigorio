@@ -197,7 +197,8 @@ const m=Math.min(...c.map(x=>x[0]));c=c.filter(x=>x[0]<=m+15);
 const rif=giro?giro.s:0,costo=x=>x[1]>=rif?x[1]-rif:(rif-x[1])*3;c.sort((a,b)=>costo(a)-costo(b));let o=c[0];
 const altro=c.filter(x=>Math.abs(x[1]-o[1])>300).sort((a,b)=>costo(a)-costo(b))[0];
 // indietro di oltre 60 m su un tratto da fare nei due versi: avete invertito la marcia
-if(giro&&altro&&o[1]<giro.max-60)return[altro,o];return[o,altro]}
+if(giro&&altro&&o[1]<giro.max-60)return[altro,o];
+if(rapido&&giro?.tl&&altro&&altro[1]>o[1]&&(Date.now()-giro.tl)/6e4>=.7*(al(p,p.t,altro[1])-al(p,p.t,giro.s)))return[altro,o];return[o,altro]}
 /* quota: Android la misura dall'ellissoide, in questa zona circa 52 m sopra il livello del mare; altri telefoni già dal mare.
 Nei primi 300 m, dove la quota della traccia è nota, si controlla quale dei due casi vale */
 const GEO=52,CQ='laghetti-quota';let alti=[],prove=[],base0=/Android/i.test(navigator.userAgent)?GEO:0;try{const v=localStorage.getItem(CQ);if(v!==null)base0=+v}catch{}
@@ -208,23 +209,28 @@ if(!p.ar){const d=p.p.map(x=>dist(x,DATI.pos[l.id])),m=Math.min(...d)+60;i=0;let
 return p.L={i,s:p.c[i],q:v(i),su:p.su[i]}}
 function mostraQuota(v,stima,err,s){const l=cur,p=P[l.id],m=meta(l),fermo=watch===null,k=fermo?0:s,vicinoLago=m.q-p.z[0]<=15;
 $('q-l').textContent=(vicinoLago?'lago ':'al lago ')+m.q+' m';$('q-m').textContent=vicinoLago?'':k==null?'–':k>m.s+30?'passato':'↑'+z10(Math.max(0,m.su-al(p,p.su,k)));
-if(fermo){$('q-o').textContent='da '+p.z[0]+' m';$('c-q').textContent='Quota: alla partenza. Con il GPS acceso diventa quella attuale. La freccia blu è la salita fino al lago, quella rossa la salita di tutto il giro.';return}
+if(fermo){$('q-o').textContent='da '+p.z[0]+' m';$('c-q').textContent='Quota: alla partenza. Con «Dove sono?» diventa quella attuale. La freccia blu è la salita fino al lago, quella rossa la salita di tutto il giro.';return}
 $('q-o').textContent=v==null?'– m':(stima?'≈':'')+Math.round(v)+' m';
 $('c-q').textContent=(v==null?'Quota attuale non disponibile.':stima?'Quota stimata dalla posizione sulla traccia: il telefono non la fornisce.':`Quota misurata dal GPS${err?`, precisione circa ${Math.round(err)} m`:''}.`)+' La freccia blu è la salita che manca al lago, quella rossa la salita che manca in tutto il giro.'}
+const noto=(p,s)=>{let m=0;return s<300||p.g.some(t=>Math.abs((m+=t[4])-s)<100)};
 function quota(c,s){const p=P[cur.id];let a=c.altitude;if(a!=null&&!(c.altitudeAccuracy>60)&&c.accuracy<=100){
-if(s!=null&&s<300){prove.push(a-al(p,p.z,s));if(prove.length>=5){base0=mediana(prove.slice(-15))>GEO/2?GEO:0;try{localStorage.setItem(CQ,base0)}catch{}}}
+if(s!=null&&noto(p,s)){for(const x of rapido?[...alti,a]:[a])prove.push(x-al(p,p.z,s));if(prove.length>=(rapido?3:5)){base0=mediana(prove.slice(-15))>GEO/2?GEO:0;try{localStorage.setItem(CQ,base0)}catch{}}}
 alti.push(a);alti=alti.slice(-5);return mostraQuota(mediana(alti)-base0,false,c.altitudeAccuracy,s)}
 alti=[];s!=null?mostraQuota(al(p,p.z,s),true,0,s):mostraQuota(null)}
-let giro=null,gemello=null;const CH='laghetti-giro';
+let subito=false,rapido=false,ricerca=null,giro=null,gemello=null;const CH='laghetti-giro';
 const salvaGiro=()=>{try{localStorage.setItem(CH,JSON.stringify(giro))}catch{}};
 function riprendi(){giro=null;try{const g=JSON.parse(localStorage.getItem(CH));if(g&&g.id==cur.id&&Date.now()-g.t0<14*36e5)giro=g}catch{}}
 function conti(){const p=P[cur.id],s=giro?giro.s:0,f=giro?(Date.now()-giro.t0)/6e4:0,v=giro||{m:0,su:0,gi:0,t:0},st=v.t,su=al(p,p.su,s),re=p.t.at(-1)-al(p,p.t,s);
 // dopo mezz'ora di cammino stimato il tempo restante si adatta al passo attuale
-const passoOk=st>=30,k=passoOk?Math.max(.6,Math.min(2,f/st)):1,da=re*k;
-$('c-d1').textContent=m2t0(v.m);$('c-d2').textContent=m2t0(p.c.at(-1)-s);$('c-t1').textContent=giro?unito(oreV(f)):'0 min';$('c-t2').textContent=unito(ore(da));$('c-s1').textContent=z10(v.su);$('c-s2').textContent=z10(p.su.at(-1)-su);$('c-g1').textContent=z10(v.gi);$('c-g2').textContent=z10(p.giu.at(-1)-al(p,p.giu,s));
+const passoOk=st>=30&&!v.q,k=passoOk?Math.max(.6,Math.min(2,f/st)):1,da=re*k;
+$('c-d1').textContent=m2t0(v.m);$('c-d2').textContent=m2t0(p.c.at(-1)-s);$('c-t1').textContent=giro?(giro.da?'–':unito(oreV(f))):'0 min';$('c-t2').textContent=unito(ore(da));$('c-s1').textContent=z10(v.su);$('c-s2').textContent=z10(p.su.at(-1)-su);$('c-g1').textContent=z10(v.gi);$('c-g2').textContent=z10(p.giu.at(-1)-al(p,p.giu,s));
 $('m-d').textContent=m2t0(p.c.at(-1)-s);$('m-t').textContent=ore(da);$('m-s').textContent='↑'+z10(p.su.at(-1)-su);$('m-g').textContent='↓'+z10(p.giu.at(-1)-al(p,p.giu,s));
-$('n-d').textContent=m2t0(v.m);$('n-t').textContent=giro?oreV(f):'0 min';$('n-s').textContent='↑'+z10(v.su);$('n-g').textContent='↓'+z10(v.gi);
-if(watch===null)mostraQuota();$('barra').style.width=100*s/p.c.at(-1)+'%';const e=new Date(Date.now()+da*6e4);$('c-n').textContent=giro?`Arrivo previsto verso le ${e.getHours()}:${String(e.getMinutes()).padStart(2,'0')}, senza altre soste${passoOk?', al passo attuale':''}.`:'Il tempo parte quando siete sulla traccia.';$('verso').hidden=!gemello;$('azzera').hidden=!giro}
+$('n-d').textContent=m2t0(v.m);$('n-t').textContent=giro?(giro.da?'–':oreV(f)):'0 min';$('n-s').textContent='↑'+z10(v.su);$('n-g').textContent='↓'+z10(v.gi);
+if(watch===null)mostraQuota();$('barra').style.width=100*s/p.c.at(-1)+'%';const e=new Date(Date.now()+da*6e4);$('c-n').textContent=giro?`Arrivo previsto verso le ${e.getHours()}:${String(e.getMinutes()).padStart(2,'0')}, senza altre soste${passoOk?', al passo attuale':''}.`:'Il tempo parte quando siete sulla traccia.';mostraVerso(p,s);mostraArrivo(p,s,da,k,e);$('azzera').hidden=!giro}
+// quanto manca al lago e alla fine, per chi guarda il telefono solo ogni tanto
+function mostraArrivo(p,s,da,k,e){const m=meta(cur),b=$('arrivo');b.hidden=!giro;if(!giro)return;const h=`${e.getHours()}:${String(e.getMinutes()).padStart(2,'0')}`,al_=s<m.s-30;
+b.innerHTML=(al_?`<div><span>Al lago</span><b>${ore((al(p,p.t,m.s)-al(p,p.t,s))*k)}</b><span>${m2t0(m.s-s)}</span></div>`:'')+`<div><span>Fine giro</span><b>${ore(da)}</b><span>${m2t0(p.c.at(-1)-s)}, alle ${h}</span></div>`}
+function mostraVerso(p,s){$('dir').hidden=!gemello;if(gemello){const a=s<gemello[1];$('d-a').setAttribute('aria-pressed',a);$('d-r').setAttribute('aria-pressed',!a)}}
 const m2t0=m=>m<10?'0 m':m2t(m);
 function posizione(g){const q=[g.coords.latitude,g.coords.longitude],ac=g.coords.accuracy,p=P[cur.id];ultimo=Date.now();
 if(!io){io=L_.circleMarker(q,{pane:'io',renderer:L_.svg({pane:'io'}),radius:10,color:'#fff',weight:3,fillColor:'#1464c0',fillOpacity:1}).addTo(map);cer=L_.circle(q,{radius:ac,color:'#1464c0',weight:1,fillOpacity:.12,interactive:false}).addTo(map)}io.setLatLng(q);cer.setLatLng(q).setRadius(ac);
@@ -233,24 +239,39 @@ const[[d,s,i],alt]=vicino(q),lim=Math.max(40,Math.min(ac,100)),box=$('guida'),pr
 quota(g.coords,ac<=100&&d<=lim?s:null);
 if(ac>100){box.className='';$('num').className='segno no';$('num').textContent='GPS debole';$('g1').textContent='Segnale impreciso';$('g2').textContent=`${pre} Aspettate a cielo aperto.`;return}
 if(d>lim){fuoriDa++;box.className='fuori';$('num').className='segno no';$('num').textContent='fuori';$('g1').textContent=`Siete a ${m2t(d)} dalla traccia`;$('g2').textContent=d>1500?'Il giro parte dal punto segnato Partenza.':'Fermatevi, guardate la mappa e i segnavia.';if(fuoriDa==2&&d<1500&&navigator.vibrate)navigator.vibrate([300,150,300]);return}
-fuoriDa=0;if(!giro)giro={id:cur.id,t0:Date.now(),s,max:s,m:0,su:0,gi:0,t:0};
+fuoriDa=0;const nuovo=!giro;if(nuovo)giro={id:cur.id,t0:Date.now(),s,max:s,m:0,su:0,gi:0,t:0};
+// GPS acceso a giro iniziato: il fatto si conta dalla partenza, il tempo trascorso non si conosce
+if(nuovo&&s>300){giro.da=1;giro.q=1}if(rapido)giro.q=1;giro.tl=Date.now();
 // il "fatto" somma solo la strada percorsa davvero, non i salti fra andata e ritorno
-if(Math.abs(s-giro.s)>300&&alt&&Math.abs(alt[1]-giro.s)<300)giro.max=s;else if(s>giro.max){giro.m+=s-giro.max;giro.su+=al(p,p.su,s)-al(p,p.su,giro.max);giro.gi+=al(p,p.giu,s)-al(p,p.giu,giro.max);giro.t+=al(p,p.t,s)-al(p,p.t,giro.max);giro.max=s}giro.s=s;gemello=alt||null;salvaGiro();conti();box.className='';const k=p.s.findIndex(x=>i>x[1]&&i<=x[2]),t=p.s[k]||p.s.at(-1);$('num').className='segno'+(t[0]?gi(t[0]):' no');$('num').textContent=t[0]||'senza numero';
+if(giro.q){giro.m=s;giro.su=al(p,p.su,s);giro.gi=al(p,p.giu,s);giro.t=al(p,p.t,s);giro.max=s}else if(Math.abs(s-giro.s)>300&&alt&&Math.abs(alt[1]-giro.s)<300)giro.max=s;else if(s>giro.max){giro.m+=s-giro.max;giro.su+=al(p,p.su,s)-al(p,p.su,giro.max);giro.gi+=al(p,p.giu,s)-al(p,p.giu,giro.max);giro.t+=al(p,p.t,s)-al(p,p.t,giro.max);giro.max=s}giro.s=s;gemello=alt||null;salvaGiro();conti();box.className='';segnale(p,s,i);$('g2').textContent=pre}
+function segnale(p,s,i){const k=p.s.findIndex(x=>i>x[1]&&i<=x[2]),t=p.s[k]||p.s.at(-1);$('num').className='segno'+(t[0]?gi(t[0]):' no');$('num').textContent=t[0]||'senza numero';
 let j=k+1;while(p.s[j]&&(p.s[j][0]==t[0]||p.c[p.s[j][2]]-p.c[p.s[j][1]]<100))j++;const pr=p.s[j];
-$('g1').textContent=pr?`Tra ${m2t(p.c[pr[1]]-s)}: ${pr[0]?'prendete '+pr[0]:'tratto senza numero'}`:'Ultimo tratto';
-$('g2').textContent=pre}
-$('verso').onclick=()=>{if(!gemello||!giro)return;const v=giro.s;giro.s=giro.max=gemello[1];gemello=[0,v];salvaGiro();conti()};
+$('g1').textContent=pr?`Tra ${m2t(p.c[pr[1]]-s)}: ${pr[0]?'prendete '+pr[0]:'tratto senza numero'}`:'Ultimo tratto'}
+for(const[id,rit]of[['d-a',0],['d-r',1]])$(id).onclick=()=>{if(!gemello||!giro||(gemello[1]>giro.s)!=!!rit)return;const v=giro.s,p=P[cur.id];giro.s=giro.max=gemello[1];gemello=[0,v];
+if(giro.q){const s=giro.s;giro.m=s;giro.su=al(p,p.su,s);giro.gi=al(p,p.giu,s);giro.t=al(p,p.t,s)}salvaGiro();conti();segnale(p,giro.s,p.c.findIndex(c=>c>=giro.s))};
 $('azzera').onclick=()=>{if($('azzera').dataset.ok){giro=null;gemello=null;try{localStorage.removeItem(CH)}catch{}delete $('azzera').dataset.ok;$('azzera').textContent='Azzera conteggi';conti()}else{$('azzera').dataset.ok=1;$('azzera').textContent='Toccate ancora per azzerare';setTimeout(()=>{delete $('azzera').dataset.ok;$('azzera').textContent='Azzera conteggi'},4000)}};
-setInterval(()=>{if(watch!==null&&cur)conti()},20000);
+setInterval(()=>{if(watch!==null&&cur&&!rapido)conti()},20000);
 async function sveglia(){try{wl=await navigator.wakeLock?.request('screen')}catch{}}
-function ferma(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;giro=null;gemello=null;ultimo=0;alti=[];prove=[];wl?.release?.();wl=null;if(io){io.remove();cer.remove();io=cer=null}document.body.classList.remove('nav');$('centra').hidden=true;$('gps').textContent='Avvia GPS';$('intera').textContent='Tutto il giro'}
+function ferma(){if(watch!==null)navigator.geolocation?.clearWatch(watch);clearInterval(ricerca);ricerca=null;rapido=false;watch=null;giro=null;gemello=null;ultimo=0;alti=[];prove=[];wl?.release?.();wl=null;if(io){io.remove();cer.remove();io=cer=null}document.body.classList.remove('nav');$('centra').hidden=true;$('gps').textContent='GPS continuo';$('qui').disabled=false;$('intera').textContent='Tutto il giro'}
+// controllo rapido: qualche secondo di GPS, si tiene la misura migliore e il GPS si spegne
+function dove(){if(!navigator.geolocation||ricerca||!cur)return;const primo=watch===null;if(watch!==null)navigator.geolocation.clearWatch(watch);
+document.body.classList.add('nav');rapido=true;segui=true;watch=-1;alti=[];$('gps').textContent='Chiudi';$('intera').textContent='Tutto il giro';$('centra').hidden=true;$('qui').disabled=true;$('guida').className='';$('num').className='segno no';$('num').textContent='GPS';$('g1').textContent='Cerco la posizione…';$('g2').textContent='Pochi secondi, poi il GPS si spegne.';
+if(primo){map.invalidateSize();riprendi();conti()}$('arrivo').hidden=true;$('dir').hidden=true;mostraQuota(null);sveglia();const mis=[],t0=Date.now();
+const fine=no=>{clearInterval(ricerca);ricerca=null;navigator.geolocation.clearWatch(watch);watch=-1;wl?.release?.();wl=null;$('qui').disabled=false;
+if(!mis.length){$('g1').textContent=no?'Posizione non consentita':'Posizione non trovata';$('g2').textContent=no?'Consentite la posizione a questo sito nelle impostazioni del browser, poi riprovate.':'Spostatevi a cielo aperto e toccate di nuovo Dove sono?';return}
+const m=mis.reduce((a,b)=>b.coords.accuracy<=a.coords.accuracy?b:a);alti=mis.filter(x=>x!==m&&x.coords.altitude!=null).map(x=>x.coords.altitude).slice(-4);posizione(m);eta()};
+watch=navigator.geolocation.watchPosition(g=>{if(!ricerca)return;mis.push(g);$('g1').textContent=`Precisione ${Math.round(g.coords.accuracy)} m, un momento…`},e=>{if(e.code==1&&ricerca)fine(true)},{enableHighAccuracy:true,maximumAge:0,timeout:60000});
+ricerca=setInterval(()=>{const s=(Date.now()-t0)/1e3,b=Math.min(...mis.map(x=>x.coords.accuracy));if(mis.length>=4&&b<=15||s>12&&b<=35||s>25&&b<=100||s>60)fine()},500)}
+let testoEta='';function eta(){const o=new Date(ultimo),m=Math.floor((Date.now()-ultimo)/6e4),h=`${o.getHours()}:${String(o.getMinutes()).padStart(2,'0')}`;if(m<1)testoEta=$('g2').textContent;$('g2').textContent=m<2?`${testoEta.replace(/ GPS spento.*/,'')} GPS spento, posizione delle ${h}.`:`Posizione di ${m} min fa, delle ${h}. Se vi siete spostati toccate Dove sono?`}
+setInterval(()=>{if(rapido&&!ricerca&&ultimo&&Date.now()-ultimo>12e4)eta()},15000);
+$('qui').onclick=dove;
 $('gps').onclick=()=>{if(watch!==null){ferma();conti();map.invalidateSize();inquadra();return}
-document.body.classList.add('nav');map.invalidateSize();segui=true;$('gps').textContent='Ferma GPS';$('intera').textContent='Tutto il giro';$('guida').className='';$('num').className='segno no';$('num').textContent='GPS';$('g1').textContent='Cerco la posizione…';$('g2').textContent='Tenete lo schermo acceso e il telefono all\'aperto.';
+document.body.classList.add('nav');map.invalidateSize();segui=true;$('gps').textContent='Ferma GPS';$('qui').disabled=true;$('intera').textContent='Tutto il giro';$('guida').className='';$('num').className='segno no';$('num').textContent='GPS';$('g1').textContent='Cerco la posizione…';$('g2').textContent='Tenete lo schermo acceso e il telefono all\'aperto.';
 if(!navigator.geolocation){$('g1').textContent='GPS non disponibile in questo browser';return}
 riprendi();conti();sveglia();watch=navigator.geolocation.watchPosition(posizione,e=>{if(ultimo&&Date.now()-ultimo<20000)return;$('guida').className='';$('num').className='segno no';$('num').textContent='GPS';$('g1').textContent=e.code==1?'Posizione non consentita':'Posizione non trovata';$('g2').textContent=e.code==1?'Consentite la posizione a questo sito nelle impostazioni del browser, poi riprovate.':'Spostatevi a cielo aperto: continuo a cercare.'},{enableHighAccuracy:true,maximumAge:3000,timeout:30000});mostraQuota(null)};
 // posizione vecchia: non lasciare indicazioni che sembrano attuali
-setInterval(()=>{if(watch!==null&&ultimo&&Date.now()-ultimo>45000){$('guida').className='';$('num').className='segno no';$('num').textContent='GPS';$('g1').textContent='Posizione non aggiornata';alti=[];mostraQuota(null);$('g2').textContent=`Ultimo segnale ${Math.round((Date.now()-ultimo)/60000)||1} min fa. Non fidatevi del pallino.`}},10000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&watch!==null)sveglia()});
+setInterval(()=>{if(watch!==null&&!rapido&&ultimo&&Date.now()-ultimo>45000){$('guida').className='';$('num').className='segno no';$('num').textContent='GPS';$('g1').textContent='Posizione non aggiornata';alti=[];mostraQuota(null);$('g2').textContent=`Ultimo segnale ${Math.round((Date.now()-ultimo)/60000)||1} min fa. Non fidatevi del pallino.`}},10000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden||watch===null)return;if(!rapido)sveglia();else if(!ricerca&&(!ultimo||Date.now()-ultimo>6e4))dove()});
 $('intera').onclick=()=>{$('centra').hidden=watch===null||!segui;if(watch!==null&&!segui){segui=true;$('intera').textContent='Tutto il giro';if(io)map.setView(io.getLatLng(),16,{animate:false})}else{segui=false;inquadra();if(watch!==null)$('intera').textContent='Torna a me'}};
 // schermo intero: la pagina riempie la finestra anche dove il browser non concede il vero schermo intero
 function piena(v){document.body.classList.toggle('piena',v);$('piena').textContent=v?'Riduci':'Schermo intero';try{const f=v?document.documentElement.requestFullscreen?.():document.fullscreenElement&&document.exitFullscreen();f?.catch?.(()=>{})}catch{}
@@ -261,7 +282,9 @@ addEventListener('resize',()=>map&&map.invalidateSize());
 $('centra').onclick=()=>{segui=true;$('centra').hidden=true;$('intera').textContent='Tutto il giro';if(io)map.setView(io.getLatLng(),16,{animate:false})};
 $('sfondo').onclick=()=>{carta=!carta;carta?base.addTo(map):base.remove();$('sfondo').textContent='Sfondo: '+(carta?'carta':'semplice');etichette()};
 $('indietro').onclick=()=>{if(history.length>1&&dalla)history.back();else location.hash=''};let dalla=false;
-function vai(e){dalla=!!e?.oldURL&&/(#cartina|#)?$/.test(e.oldURL)&&!L.some(x=>e.oldURL.endsWith('#'+x.id));ferma();if(document.body.classList.contains('piena'))piena(false);const l=L.find(x=>'#'+x.id==location.hash);if(l)scheda(l);else if(location.hash=='#cartina')generale();else{cur=null;$('scheda').hidden=true;$('tutti').hidden=true;$('elenco').hidden=false;elenco()}}
+function vai(e){dalla=!!e?.oldURL&&/(#cartina|#)?$/.test(e.oldURL)&&!L.some(x=>e.oldURL.endsWith('#'+x.id));ferma();if(document.body.classList.contains('piena'))piena(false);const l=L.find(x=>'#'+x.id==location.hash);if(l){scheda(l);if(subito&&P[l.id])dove();subito=false}else if(location.hash=='#cartina')generale();else{cur=null;$('scheda').hidden=true;$('tutti').hidden=true;$('elenco').hidden=false;elenco();inCorso()}}
+function inCorso(){let l=null;try{const g=JSON.parse(localStorage.getItem(CH));if(g&&Date.now()-g.t0<14*36e5)l=L.find(x=>x.id==g.id)}catch{}const b=$('incorso');b.hidden=!l;if(l){b.textContent='Giro in corso: '+l.n+'. Dove sono?';b.onclick=()=>{subito=true;location.hash=l.id}}}
+
 addEventListener('hashchange',vai);vai();
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
 // se dopo un aggiornamento le schede sono nuove ma le tracce vecchie, si ricarica una volta sola
