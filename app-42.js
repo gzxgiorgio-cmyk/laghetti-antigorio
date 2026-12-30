@@ -183,7 +183,7 @@ function altriPunti(l){if(!P[l.id])return true;const n=tappe(l).map(t=>t.n.toLow
 function scheda(l){cur=l;const p=P[l.id],x=diario[l.id]||{};$('elenco').hidden=true;$('tutti').hidden=true;$('scheda').hidden=false;titola(l);scrollTo(0,0);
 document.querySelector('.az').hidden=!p;
 $('zona').hidden=!p;if(p){disegna(l);map.invalidateSize();inquadra();conti()}
-const km=p&&p.km;let seq='';if(p)seq='<h3>Numeri da seguire, in ordine</h3><div class="seq">'+p.s.filter(s=>p.c[s[2]]-p.c[s[1]]>=100).reduce((a,s)=>{const m=p.c[s[2]]-p.c[s[1]];const u=a.at(-1);if(u&&u[0]==s[0])u[1]+=m;else a.push([s[0],m]);return a},[]).map(s=>segno(s[0])+`<small>${m2t(s[1])}</small>`).join('')+`</div><p class="st">Traccia di ${String(km).replace('.',',')} km${p.ar?' fra andata e ritorno, per la stessa via':''}. Le frecce nere indicano il verso.</p><h3>Stima del giro intero</h3><p><b>${ore(p.t.at(-1))}</b> di cammino, soste escluse. Circa <b>${z10(p.su.at(-1))}</b> di salita e altrettanti di discesa, senza contare i piccoli saliscendi.</p>`;
+const km=p&&p.km;let seq='';if(p)seq='<h3>Numeri da seguire, in ordine</h3><div class="seq">'+p.s.filter(s=>p.c[s[2]]-p.c[s[1]]>=100).reduce((a,s)=>{const m=p.c[s[2]]-p.c[s[1]];const u=a.at(-1);if(u&&u[0]==s[0])u[1]+=m;else a.push([s[0],m]);return a},[]).map(s=>segno(s[0])+`<small>${m2t(s[1])}</small>`).join('')+`</div><p class="st">Traccia di ${m2t(p.c.at(-1))}${p.ar?' fra andata e ritorno, per la stessa via':''}. Le frecce nere indicano il verso.</p><h3>Stima del giro intero</h3><p><b>${ore(p.t.at(-1))}</b> di cammino, soste escluse. Circa <b>${z10(p.su.at(-1))}</b> di salita e altrettanti di discesa, senza contare i piccoli saliscendi.</p>`;
 $('testo').innerHTML=`${seq}${p?'':'<p class="warn">Per questo lago manca ancora la traccia: usate una cartina o Organic Maps.</p>'}<div id="foto"></div><p><b>${l.d}</b>, quota ${l.q}. ${l.t}. ${l.s}.</p><p>${l.c}</p><h3>Da dove si parte</h3><p><b>${l.ck[0][0]}</b>, ${l.ck[0][1]}. ${l.acc}</p>${percorso(l)}<h3>Acqua e ristoro</h3><p>${l.a}</p>${altriPunti(l)?`<h3>Punti di controllo</h3><ul class="ck">${l.ck.map(c=>`<li><span>${c[0]}</span><b>${c[1]}</b></li>`).join('')}</ul>`:''}${p?`<div class="b"><a class="btn" href="gpx/${l.id}.gpx" download="${l.id}.gpx">Scarica GPX per Organic Maps</a></div>`:''}
 <h3>Diario</h3><div class="b"><button data-k="visto" aria-pressed="${!!x.visto}">Già visto</button><button data-k="pref" aria-pressed="${!!x.pref}">Preferito</button></div><label for="nota">Note</label><textarea id="nota" maxlength="2000"></textarea><p class="st" id="esito" role="status"></p><p class="st">Fonti: ${l.f.map(f=>`<a href="${S[f][1]}" target="_blank" rel="noopener">${S[f][0]}</a>`).join(', ')}${l.f.length?'; ':''}tracce OpenStreetMap.</p>`;
 mostraFoto();$('nota').value=x.nota||'';$('nota').oninput=e=>scrivi({nota:e.target.value});
@@ -201,15 +201,20 @@ if(giro&&altro&&o[1]<giro.max-60)return[altro,o];return[o,altro]}
 /* quota: Android la misura dall'ellissoide, in questa zona circa 52 m sopra il livello del mare; altri telefoni già dal mare.
 Nei primi 300 m, dove la quota della traccia è nota, si controlla quale dei due casi vale */
 const GEO=52,CQ='laghetti-quota';let alti=[],prove=[],base0=/Android/i.test(navigator.userAgent)?GEO:0;try{const v=localStorage.getItem(CQ);if(v!==null)base0=+v}catch{}
-const mediana=a=>[...a].sort((x,y)=>x-y)[a.length>>1],quotaLago=l=>Math.max(...l.q.match(/\d{3,4}/g).map(Number));
-function mostraQuota(v,stima,err){const l=cur,t=quotaLago(l),d=v==null?0:t-Math.round(v);$('q-l').textContent='lago '+t+' m';
-if(watch===null){$('q-o').textContent='da '+P[l.id].z[0]+' m';$('q-m').textContent='↑'+Math.max(0,t-P[l.id].z[0])+' m';$('c-q').textContent='Quota: alla partenza. Con il GPS acceso diventa quella attuale.';return}
-$('q-o').textContent=v==null?'– m':(stima?'≈':'')+Math.round(v)+' m';$('q-m').textContent=v==null?'':d<0?'↓'+-d+' m':'↑'+d+' m';
-$('c-q').textContent=v==null?'Quota attuale non disponibile.':stima?'Quota stimata dalla posizione sulla traccia: il telefono non la fornisce.':`Quota misurata dal GPS${err?`, precisione circa ${Math.round(err)} m`:''}.`}
+const mediana=a=>[...a].sort((x,y)=>x-y)[a.length>>1],quote=l=>l.q.match(/\d{3,4}/g).map(Number);
+// punto della traccia dove si raggiunge il lago, e sua quota: a meta' strada se si torna per la stessa via, altrimenti il punto piu' vicino al lago
+function meta(l){const p=P[l.id];if(p.L)return p.L;const Q=quote(l),v=i=>Q.reduce((a,b)=>Math.abs(b-p.z[i])<Math.abs(a-p.z[i])?b:a);let i=(p.p.length-1)/2;
+if(!p.ar){const d=p.p.map(x=>dist(x,DATI.pos[l.id])),m=Math.min(...d)+60;i=0;let b=1e9;d.forEach((x,j)=>{const e=Math.abs(p.z[j]-v(j));if(x<=m&&e<b-1){b=e;i=j}})}
+return p.L={i,s:p.c[i],q:v(i),su:p.su[i]}}
+function mostraQuota(v,stima,err,s){const l=cur,p=P[l.id],m=meta(l),fermo=watch===null,k=fermo?0:s,vicinoLago=m.q-p.z[0]<=15;
+$('q-l').textContent=(vicinoLago?'lago ':'al lago ')+m.q+' m';$('q-m').textContent=vicinoLago?'':k==null?'–':k>m.s+30?'passato':'↑'+z10(Math.max(0,m.su-al(p,p.su,k)));
+if(fermo){$('q-o').textContent='da '+p.z[0]+' m';$('c-q').textContent='Quota: alla partenza. Con il GPS acceso diventa quella attuale. La freccia blu è la salita fino al lago, quella rossa la salita di tutto il giro.';return}
+$('q-o').textContent=v==null?'– m':(stima?'≈':'')+Math.round(v)+' m';
+$('c-q').textContent=(v==null?'Quota attuale non disponibile.':stima?'Quota stimata dalla posizione sulla traccia: il telefono non la fornisce.':`Quota misurata dal GPS${err?`, precisione circa ${Math.round(err)} m`:''}.`)+' La freccia blu è la salita che manca al lago, quella rossa la salita che manca in tutto il giro.'}
 function quota(c,s){const p=P[cur.id];let a=c.altitude;if(a!=null&&!(c.altitudeAccuracy>60)&&c.accuracy<=100){
 if(s!=null&&s<300){prove.push(a-al(p,p.z,s));if(prove.length>=5){base0=mediana(prove.slice(-15))>GEO/2?GEO:0;try{localStorage.setItem(CQ,base0)}catch{}}}
-alti.push(a);alti=alti.slice(-5);return mostraQuota(mediana(alti)-base0,false,c.altitudeAccuracy)}
-alti=[];s!=null?mostraQuota(al(p,p.z,s),true):mostraQuota(null)}
+alti.push(a);alti=alti.slice(-5);return mostraQuota(mediana(alti)-base0,false,c.altitudeAccuracy,s)}
+alti=[];s!=null?mostraQuota(al(p,p.z,s),true,0,s):mostraQuota(null)}
 let giro=null,gemello=null;const CH='laghetti-giro';
 const salvaGiro=()=>{try{localStorage.setItem(CH,JSON.stringify(giro))}catch{}};
 function riprendi(){giro=null;try{const g=JSON.parse(localStorage.getItem(CH));if(g&&g.id==cur.id&&Date.now()-g.t0<14*36e5)giro=g}catch{}}
