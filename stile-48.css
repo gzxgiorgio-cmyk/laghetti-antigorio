@@ -80,3 +80,6 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 #lista .nome{font-size:min(24px,calc((100cqw - 40px)/(var(--n)*.5)));font-weight:800;line-height:1.2}#lista .c>.mini,#lista .c>.d{grid-column:2;grid-row:2}#lista .c>.info{grid-column:1;grid-row:2;font-size:17px;line-height:1.28}#lista .info .z{font-size:16px}#lista .mini{width:104px;height:104px;border-radius:10px}#lista .c>.d{margin:6px 0 0 6px;font-size:14px}
 .giro{background:light-dark(#e7efdc,#22332c)}.giro polyline{fill:none;stroke:light-dark(#d0241b,#ff5a4d);stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round}.giro .lago{fill:light-dark(#5fbccb,#2f93a3);stroke:light-dark(#0b7f8c,#9fe3ec);stroke-width:1.5}.giro .via{fill:light-dark(#111,#fff);stroke:light-dark(#fff,#111);stroke-width:1.5}
 @media(prefers-reduced-motion:reduce){#t-foto{transition:none}}
+
+/* scelta fra piu' vie per lo stesso lago */
+#vie:not([hidden]){display:flex;gap:6px;padding:10px 12px 0}#vie button{flex:1 1 auto;justify-content:center;text-align:center;font-size:15px;padding:6px 8px;line-height:1.15}.nav #vie:not(.chiama){display:none}
