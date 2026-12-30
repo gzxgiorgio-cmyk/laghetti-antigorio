@@ -130,16 +130,27 @@ function sentieri(){if(!reteOk)return;const v=map.getBounds(),q=k=>{const b=v.pa
 for(const r of rete){if(!r.su){if(in_(r.b,V)){r.l??=L_.polyline(r.g,{renderer:reteCv,color:r.n?'#7a3b2e':'#777',weight:r.t?2.2:1.4,dashArray:r.t?null:'5 4',opacity:.75,interactive:false});r.l.addTo(map);r.su=true}}else if(!in_(r.b,F)){r.l.remove();r.su=false}}}
 // un riquadro non arrivato si richiede altre due volte
 function riprova(b){b.on('tileerror',e=>{const t=e.tile,n=+(t.dataset.n||0);if(n>1||!navigator.onLine)return;t.dataset.n=n+1;setTimeout(()=>{if(t.isConnected)t.src=b.getTileUrl(e.coords)},1500*(n+1))})}
+const RIPARI=DATI.punti.filter(x=>x[0]=='rifugio'||x[0]=='bivacco'||x[0]=='chiave'),CASA='<svg width="14" height="13" viewBox="0 0 14 13"><path d="M7 0 14 6H12V13H8.500V8.500H5.500V13H2V6H0z" fill="#fff"/></svg>';
+// i ripari piu' vicini a chi chiede "Dove sono?": il primo rifugio e il primo bivacco aperto, in linea d'aria
+function ripari(q){const D=RIPARI.map(r=>[dist(q,[r[3],r[4]]),r]).filter(x=>x[0]<8000).sort((a,b)=>a[0]-b[0]),o=[D.find(x=>x[1][0]=='rifugio'),D.find(x=>x[1][0]=='bivacco')].filter(Boolean).sort((a,b)=>a[0]-b[0]),e=$('ripari');e.hidden=!o.length;
+const v=r=>['nord','nord-est','est','sud-est','sud','sud-ovest','ovest','nord-ovest'][Math.round(((Math.atan2((r[4]-q[1])*.69,r[3]-q[0])*180/Math.PI+360)%360)/45)%8];
+e.innerHTML='<b>Ripari più vicini, in linea d’aria</b>'+o.map(([d,r])=>`<div><span class="et2${r[0]=='rifugio'?'':' biv'}">${esc(r[1])}</span> ${m2t(d)} a ${v(r)}${r[2]?', quota '+r[2]+' m':''}</div>`).join('')}
 function etichette(){if(!cur)return;eti.clearLayers();const z=map.getZoom(),b=map.getBounds().pad(.05),occ=[];
 const libero=(ll,w,h)=>{const q=map.latLngToContainerPoint(ll);if(occ.some(o=>Math.abs(o[0]-q.x)<(o[2]+w)/2&&Math.abs(o[1]-q.y)<(o[3]+h)/2))return false;occ.push([q.x,q.y,w,h]);return true};
-const met=(ll,h,c,w,hh,s)=>{if(b.contains(ll)&&libero(ll,w,hh))L_.marker(ll,{icon:ic(h,c),interactive:false,zIndexOffset:s}).addTo(eti)};
+const met=(ll,h,c,w,hh,s)=>{if(!b.contains(ll)||!libero(ll,w,hh))return false;L_.marker(ll,{icon:ic(h,c),interactive:false,zIndexOffset:s}).addTo(eti);return true};
+const T=map.getSize(),dentro=(x,y,w)=>x-w/2>2&&x+w/2<T.x-2&&y>12&&y<T.y-26&&!(y<112&&x+w/2>50);
+const nomiTetti=()=>{for(const[r,c]of tetti){const corto=r[1].replace(/^(Rifugio|Bivacco|Punto Appoggio|Capanna)\s+(?:C[Aa][Ii]\s+)?/,''),pieno=r[1]+(z>13&&r[2]?' '+r[2]:'');
+fatto:for(const n of[pieno,r[1],corto]){const w=n.length*6.9+14;for(const[x,y]of[[0,23],[0,-23],[w/2+13,0],[-w/2-13,0]])if(dentro(c.x+x,c.y+y,w)&&met(map.containerPointToLatLng([c.x+x,c.y+y]),n,r[0]=='rifugio'?'q':'q biv',w,22,500))break fatto}}};
 if(io)libero(io.getLatLng(),30,30);const p=P[cur.id];
+// rifugi e bivacchi: la casetta c'e' sempre, il nome si scrive dove trova posto
+const tetti=RIPARI.filter(r=>b.contains([r[3],r[4]])).map(r=>{const ll=[r[3],r[4]];libero(ll,22,22);L_.marker(ll,{icon:ic(CASA,r[0]=='rifugio'?'q casa':'q casa biv'),interactive:false,zIndexOffset:850}).addTo(eti);return[r,map.latLngToContainerPoint(ll)]});
 if(p){met(p.p[0],'Partenza','q',70,24,900);
 const punto=d=>{let i=1;while(i<p.c.length-1&&p.c[i]<d)i++;const f=(d-p.c[i-1])/((p.c[i]-p.c[i-1])||1),a=p.p[i-1],e=p.p[i];return[[a[0]+(e[0]-a[0])*f,a[1]+(e[1]-a[1])*f],Math.atan2((e[1]-a[1])*.69,e[0]-a[0])*180/Math.PI]};
-for(const[n,a,e]of p.s){const l=p.c[e]-p.c[a];if(l<100)continue;const mpp=156543*.69/2**z,k=Math.max(1,Math.floor(l/(mpp*170)));for(let i=0;i<k;i++)met(punto(p.c[a]+l*(i+.5)/k)[0],n||'senza numero','segno'+(n?gi(n):' no'),n?n.length*11+22:96,38,800)}
+for(const[n,a,e]of p.s){const l=p.c[e]-p.c[a];if(l<100)continue;const mpp=156543*.69/2**z,k=Math.max(1,Math.floor(l/(mpp*170)));for(let i=0;i<k;i++)for(const u of[.5,.35,.65,.2,.8])if(met(punto(p.c[a]+l*(i+u)/k)[0],n||'senza numero','segno'+(n?gi(n):' no'),n?n.length*11+22:96,38,800))break}
+nomiTetti()
 const passo=156543*.69/2**z*120;for(let d=passo*.55;d<p.c.at(-1)/(p.ar?2:1);d+=passo){const[q,g]=punto(d);met(q,`<span style="display:block;transform:rotate(${g}deg)"><svg width="20" height="26" viewBox="0 0 20 26"><path d="M10 1 19 25 10 19 1 25z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg></span>`,'f',22,22,300)}}
-for(const[k,n,q,la,lo]of DATI.punti){const ll=[la,lo];if(k=='acqua')met(ll,'<svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 0C9 5 12 7 12 10.500A6 5.500 0 0 1 0 10.500C0 7 3 5 6 0z" fill="#fff"/></svg>','p',26,26,500);else if(k=='sorgente'&&z>13)met(ll,'S','p',26,26,400);else if(k=='rifugio')met(ll,n||'Rifugio','q',(n||'Rifugio').length*7+14,24,500)}
-if(z>13||!carta)for(const[k,n,q,la,lo]of DATI.punti)if((k=='luogo'||z>13)&&n&&!'acqua sorgente rifugio'.includes(k))met([la,lo],(k=='luogo'?'':'▲ ')+n+(q?' '+q:''),'n',n.length*6+30,18,100)}
+for(const[k,n,q,la,lo]of DATI.punti){const ll=[la,lo];if(k=='acqua')met(ll,'<svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 0C9 5 12 7 12 10.500A6 5.500 0 0 1 0 10.500C0 7 3 5 6 0z" fill="#fff"/></svg>','p',26,26,500);else if(k=='sorgente'&&z>13)met(ll,'S','p',26,26,400);}
+if(z>13||!carta)for(const[k,n,q,la,lo]of DATI.punti)if((k=='luogo'||z>13)&&n&&!'acqua sorgente rifugio bivacco chiave'.includes(k))met([la,lo],(k=='luogo'?'':'▲ ')+n+(q?' '+q:''),'n',n.length*6+30,18,100)}
 function disegna(l){creaMappa();strati.clearLayers();const p=P[l.id];if(!p)return;L_.polyline(p.p,{color:'#fff',weight:9,opacity:.9,interactive:false}).addTo(strati);L_.polyline(p.p,{color:'#d0241b',weight:4.5,interactive:false}).addTo(strati)}
 function inquadra(){if(cur&&P[cur.id])map.fitBounds(L_.latLngBounds(P[cur.id].p),{paddingTopLeft:[28,96],paddingBottomRight:[28,40],animate:false});etichette()}
 
@@ -235,6 +246,7 @@ const m2t0=m=>m<10?'0 m':m2t(m);
 function posizione(g){const q=[g.coords.latitude,g.coords.longitude],ac=g.coords.accuracy,p=P[cur.id];ultimo=Date.now();
 if(!io){io=L_.circleMarker(q,{pane:'io',renderer:L_.svg({pane:'io'}),radius:10,color:'#fff',weight:3,fillColor:'#1464c0',fillOpacity:1}).addTo(map);cer=L_.circle(q,{radius:ac,color:'#1464c0',weight:1,fillOpacity:.12,interactive:false}).addTo(map)}io.setLatLng(q);cer.setLatLng(q).setRadius(ac);
 if(segui)map.setView(q,Math.max(map.getZoom(),16),{animate:false});etichette();
+if(ac<=300)ripari(q);else $('ripari').hidden=true;
 const[[d,s,i],alt]=vicino(q),lim=Math.max(40,Math.min(ac,100)),box=$('guida'),pre=`Precisione ${Math.round(ac)} m.`;
 quota(g.coords,ac<=100&&d<=lim?s:null);
 if(ac>100){box.className='';$('num').className='segno no';$('num').textContent='GPS debole';$('g1').textContent='Segnale impreciso';$('g2').textContent=`${pre} Aspettate a cielo aperto.`;return}
@@ -252,11 +264,11 @@ if(giro.q){const s=giro.s;giro.m=s;giro.su=al(p,p.su,s);giro.gi=al(p,p.giu,s);gi
 $('azzera').onclick=()=>{if($('azzera').dataset.ok){giro=null;gemello=null;try{localStorage.removeItem(CH)}catch{}delete $('azzera').dataset.ok;$('azzera').textContent='Azzera conteggi';conti()}else{$('azzera').dataset.ok=1;$('azzera').textContent='Toccate ancora per azzerare';setTimeout(()=>{delete $('azzera').dataset.ok;$('azzera').textContent='Azzera conteggi'},4000)}};
 setInterval(()=>{if(watch!==null&&cur&&!rapido)conti()},20000);
 async function sveglia(){try{wl=await navigator.wakeLock?.request('screen')}catch{}}
-function ferma(){if(watch!==null)navigator.geolocation?.clearWatch(watch);clearInterval(ricerca);ricerca=null;rapido=false;watch=null;giro=null;gemello=null;ultimo=0;alti=[];prove=[];wl?.release?.();wl=null;if(io){io.remove();cer.remove();io=cer=null}document.body.classList.remove('nav');$('centra').hidden=true;$('gps').textContent='GPS continuo';$('qui').disabled=false;$('intera').textContent='Tutto il giro'}
+function ferma(){if(watch!==null)navigator.geolocation?.clearWatch(watch);clearInterval(ricerca);ricerca=null;rapido=false;watch=null;giro=null;gemello=null;ultimo=0;alti=[];prove=[];wl?.release?.();wl=null;if(io){io.remove();cer.remove();io=cer=null}document.body.classList.remove('nav');$('centra').hidden=true;$('gps').textContent='GPS continuo';$('qui').disabled=false;$('ripari').hidden=true;$('intera').textContent='Tutto il giro'}
 // controllo rapido: qualche secondo di GPS, si tiene la misura migliore e il GPS si spegne
 function dove(){if(!navigator.geolocation||ricerca||!cur)return;const primo=watch===null;if(watch!==null)navigator.geolocation.clearWatch(watch);
 document.body.classList.add('nav');rapido=true;segui=true;watch=-1;alti=[];$('gps').textContent='Chiudi';$('intera').textContent='Tutto il giro';$('centra').hidden=true;$('qui').disabled=true;$('guida').className='';$('num').className='segno no';$('num').textContent='GPS';$('g1').textContent='Cerco la posizione…';$('g2').textContent='Pochi secondi, poi il GPS si spegne.';
-if(primo){map.invalidateSize();riprendi();conti()}$('arrivo').hidden=true;$('dir').hidden=true;mostraQuota(null);sveglia();const mis=[],t0=Date.now();
+if(primo){map.invalidateSize();riprendi();conti()}$('arrivo').hidden=true;$('dir').hidden=true;$('ripari').hidden=true;mostraQuota(null);sveglia();const mis=[],t0=Date.now();
 const fine=no=>{clearInterval(ricerca);ricerca=null;navigator.geolocation.clearWatch(watch);watch=-1;wl?.release?.();wl=null;$('qui').disabled=false;
 if(!mis.length){$('g1').textContent=no?'Posizione non consentita':'Posizione non trovata';$('g2').textContent=no?'Consentite la posizione a questo sito nelle impostazioni del browser, poi riprovate.':'Spostatevi a cielo aperto e toccate di nuovo Dove sono?';return}
 const m=mis.reduce((a,b)=>b.coords.accuracy<=a.coords.accuracy?b:a);alti=mis.filter(x=>x!==m&&x.coords.altitude!=null).map(x=>x.coords.altitude).slice(-4);posizione(m);eta()};
