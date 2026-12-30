@@ -139,11 +139,11 @@ function etichette(){if(!cur)return;eti.clearLayers();const z=map.getZoom(),b=ma
 const libero=(ll,w,h)=>{const q=map.latLngToContainerPoint(ll);if(occ.some(o=>Math.abs(o[0]-q.x)<(o[2]+w)/2&&Math.abs(o[1]-q.y)<(o[3]+h)/2))return false;occ.push([q.x,q.y,w,h]);return true};
 const met=(ll,h,c,w,hh,s)=>{if(!b.contains(ll)||!libero(ll,w,hh))return false;L_.marker(ll,{icon:ic(h,c),interactive:false,zIndexOffset:s}).addTo(eti);return true};
 const T=map.getSize(),dentro=(x,y,w)=>x-w/2>2&&x+w/2<T.x-2&&y>12&&y<T.y-26&&!(y<112&&x+w/2>50);
-const nomiTetti=()=>{for(const[r,c]of tetti){const corto=r[1].replace(/^(Rifugio|Bivacco|Punto Appoggio|Capanna)\s+(?:C[Aa][Ii]\s+)?/,''),pieno=r[1]+(z>13&&r[2]?' '+r[2]:'');
-fatto:for(const n of[pieno,r[1],corto]){const w=n.length*6.9+14;for(const[x,y]of[[0,23],[0,-23],[w/2+13,0],[-w/2-13,0]])if(dentro(c.x+x,c.y+y,w)&&met(map.containerPointToLatLng([c.x+x,c.y+y]),n,r[0]=='rifugio'?'q':'q biv',w,22,500))break fatto}}};
+const nomiTetti=()=>{for(const[r,c]of tetti){if(c.x<0||c.y<0||c.x>T.x||c.y>T.y||c.y<100&&c.x>50)continue;const corto=r[1].replace(/^(Rifugio|Bivacco|Punto Appoggio|Capanna)\s+(?:C[Aa][Ii]\s+)?/,''),pieno=r[1]+(z>13&&r[2]?' '+r[2]:'');
+fatto:for(const n of[pieno,r[1],corto]){const w=n.length*6.9+14;const sp=Math.max(w/2+4,Math.min(T.x-w/2-4,c.x))-c.x,lato=[w/2-9,9-w/2];for(const[x,y]of[[0,23],[0,-23],[w/2+13,0],[-w/2-13,0],...[sp,...lato].flatMap(x=>[[x,23],[x,-23],[x,42],[x,-42]])])if(dentro(c.x+x,c.y+y,w)&&met(map.containerPointToLatLng([c.x+x,c.y+y]),n,r[0]=='rifugio'?'q':'q biv',w,22,500))break fatto}}};
 if(io)libero(io.getLatLng(),30,30);const p=P[cur.id];
 // rifugi e bivacchi: la casetta c'e' sempre, il nome si scrive dove trova posto
-const tetti=RIPARI.filter(r=>b.contains([r[3],r[4]])).map(r=>{const ll=[r[3],r[4]];libero(ll,22,22);L_.marker(ll,{icon:ic(CASA,r[0]=='rifugio'?'q casa':'q casa biv'),interactive:false,zIndexOffset:850}).addTo(eti);return[r,map.latLngToContainerPoint(ll)]});
+const tetti=RIPARI.filter(r=>b.contains([r[3],r[4]])).map(r=>{const ll=[r[3],r[4]];libero(ll,22,22);L_.marker(ll,{icon:ic(CASA,r[0]=='rifugio'?'q casa':'q casa biv'),alt:r[1],zIndexOffset:850}).bindPopup(`<b>${esc(r[1])}</b><br>${r[0]=='rifugio'?'Rifugio':r[0]=='chiave'?'Bivacco, serve la chiave':'Bivacco non custodito'}${r[2]?', '+r[2]+' m':''}`,{autoPan:false}).addTo(eti);return[r,map.latLngToContainerPoint(ll)]});
 if(p){met(p.p[0],'Partenza','q',70,24,900);
 const punto=d=>{let i=1;while(i<p.c.length-1&&p.c[i]<d)i++;const f=(d-p.c[i-1])/((p.c[i]-p.c[i-1])||1),a=p.p[i-1],e=p.p[i];return[[a[0]+(e[0]-a[0])*f,a[1]+(e[1]-a[1])*f],Math.atan2((e[1]-a[1])*.69,e[0]-a[0])*180/Math.PI]};
 for(const[n,a,e]of p.s){const l=p.c[e]-p.c[a];if(l<100)continue;const mpp=156543*.69/2**z,k=Math.max(1,Math.floor(l/(mpp*170)));for(let i=0;i<k;i++)for(const u of[.5,.35,.65,.2,.8])if(met(punto(p.c[a]+l*(i+u)/k)[0],n||'senza numero','segno'+(n?gi(n):' no'),n?n.length*11+22:96,38,800))break}
