@@ -24,7 +24,7 @@ const z10=x=>Math.round(x/10)*10+' m';
 
 // laghi con piu' vie: quella scelta prende il posto della prima in tutta la scheda, GPS compreso
 const TR={...P},CV='laghetti-via';let scelte={};try{scelte=JSON.parse(localStorage.getItem(CV))||{}}catch{}
-for(const l of L)if(l.vie){const{t,s,ck,seg,c,w,a,f}=l;l.vie=l.vie.filter(v=>TR[v.k]).map((v,i)=>i?{w:'',...v}:{t,s,ck,seg,c,w,a,f,...v})}
+for(const l of L)if(l.vie){const{t,s,ck,seg,c,w,a,f,d,acc}=l;l.vie=l.vie.filter(v=>TR[v.k]).map((v,i)=>i?{w:'',d,acc,...v}:{t,s,ck,seg,c,w,a,f,d,acc,...v})}
 const via=(l,k)=>{if(!l.vie?.length)return;const v=l.vie.find(x=>x.k==k)||l.vie[0],{k:kk,b,...d}=v;Object.assign(l,d,{via:kk});P[l.id]=TR[kk]},tr=l=>l.via||l.id;
 
 /* foto: personali (sul telefono) oppure da Wikimedia Commons, con autore e licenza riportati dalla pagina del file (28/12/2026) */
@@ -189,7 +189,7 @@ $('g-io').onclick=()=>{const m=$('g-msg');if(!navigator.geolocation){m.textConte
 function titola(l){$('titolo').innerHTML=simbolo(l,`Difficoltà ${l.d}${(diario[l.id]||{}).visto?', già visto':''}`)+nomeRiga(l)}
 // descrizione del percorso ricavata dalle carte: pendenza, fondo, segni, tratti difficili
 const DIF={T:'Turistico: strade e sentieri evidenti, senza passaggi difficili.',E:'Escursionistico: sentiero di montagna di solito segnato, anche ripido o sassoso. Servono scarponi e un po’ di allenamento.',EE:'Per escursionisti esperti: ci possono essere terreno ripido o sconnesso, traccia incerta o passaggi esposti. Serve passo sicuro.'};
-function tappe(l){const p=P[l.id],G=[],ini=l.ck[0][0].split(',')[0];for(const g of p.g){const t={n:g[0].split(' / ')[0],q:g[1],da:g[2],i:g[3],v:g.slice(4)};const u=G.at(-1);
+function tappe(l){const p=P[l.id],G=[],ini=l.ck[0][0].split(',')[0];for(const g of p.g){const t={n:g[0].split(' / ')[0].replace(/^Sant A/,"Sant'A"),q:g[1],da:g[2],i:g[3],v:g.slice(4)};const u=G.at(-1);
 if(u&&(t.v[0]<300||u.v[0]<300||G.length==1&&u.n.startsWith(ini))){u.v=u.v.map((x,k)=>x+t.v[k]);u.n=t.n;u.q=t.q;u.i=t.i}else G.push(t)}
 return G.map((t,k)=>({...t,n:t.n=='Meta'?l.fin||nome(l):t.n=='Partenza'?'Ritorno alla partenza':t.n,min:p.t[t.i]-(k?p.t[G[k-1].i]:0)}))}
 function pendio(t){const d=t.q-t.da,s=Math.abs(d)/t.v[0];if(s<.04)return 'quasi in piano';const v=d>0?'salita':'discesa';return s<.12?v+' dolce':s<.18?v+' regolare':s<.3?v+' ripida':v+' molto ripida'}
