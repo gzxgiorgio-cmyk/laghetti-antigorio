@@ -87,3 +87,4 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 /* mappa del giro da salvare */
 #mg{padding:0 12px 4px}#mg .b{margin:0}#mg-b,#mg-x{justify-content:center;font-size:15px;flex:1}#mg-s{margin:6px 0 4px}#mg-s.si{color:var(--pronto);font-weight:600}.nav #mg{display:none}
 #conti+.pronto{padding:0 12px}
+.c .r b.asc{color:var(--warn)}
